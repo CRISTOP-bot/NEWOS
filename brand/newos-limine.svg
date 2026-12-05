@@ -1,48 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="NEWOS boot wallpaper">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="NEWOS boot wallpaper" shape-rendering="crispEdges">
 <title>NEWOS boot wallpaper</title>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop stop-color="#080A18"/><stop offset=".55" stop-color="#29305D"/><stop offset="1" stop-color="#0B0B1A"/>
-    </linearGradient>
-    <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">
-      <stop stop-color="#FF7A3C"/><stop offset=".33" stop-color="#7BD45A"/><stop offset=".66" stop-color="#35B6C8"/><stop offset="1" stop-color="#4A4DC8"/>
-    </linearGradient>
-  </defs>
-  <rect width="1920" height="1080" fill="url(#bg)"/>
-  <g opacity=".22">
-    <polygon points="0,0 520,0 160,620 0,780" fill="#4A4DC8"/>
-    <polygon points="1920,0 1920,420 1420,180 1680,0" fill="#35B6C8"/>
-    <polygon points="1920,1080 1220,1080 1560,700 1920,620" fill="#FF7A3C"/>
-    <polygon points="0,1080 0,720 420,1080" fill="#7BD45A"/>
-  </g>
-  <g opacity=".35">
-    <polygon points="760,0 980,0 1260,1080 1080,1080" fill="#29305D"/>
-    <polygon points="1190,0 1280,0 1600,1080 1500,1080" fill="#14162E"/>
-  </g>
-  <g transform="translate(170,290) scale(.72)">
-<g fill="#000" opacity=".35" transform="translate(10,12)">
-<polygon points="96,160 232,128 232,252 96,284"/>
-<polygon points="248,124 392,92 392,216 248,248"/>
-<polygon points="96,300 232,268 232,392 96,424"/>
-<polygon points="248,264 392,232 392,356 248,388"/>
+  <rect width="1920" height="1080" fill="#101522"/>
+  <path d="M0 0h1920v18H0z" fill="#343D58"/>
+  <path d="M0 1062h1920v18H0z" fill="#343D58"/>
+  <g opacity=".22"><path d="M0 0h380L0 540z" fill="#59627D"/><path d="M1920 1080h-420l420-500z" fill="#424A63"/></g>
+<g transform="translate(180 130) scale(16)">
+<polygon points="32,30 35,30 35,28 39,28 39,30 42,30 42,32 45,32 45,36 42,36 42,39 38,39 38,37 35,37 35,35 32,35" fill="#171923"/>
+<polygon points="35,31 38,31 38,30 40,30 40,32 43,32 43,34 44,34 44,35 41,35 41,37 38,37 38,35 35,35" fill="#59627D"/>
+<rect x="40" y="34" width="4" height="2" fill="#F3EBDD"/>
+<polygon points="14,27 33,27 36,30 37,35 37,39 34,43 12,43 9,39 10,33 12,29" fill="#171923"/>
+<polygon points="15,29 32,29 34,31 35,35 35,38 33,41 14,41 12,38 12,34 13,31" fill="#30364B"/>
+<rect x="14" y="31" width="3" height="6" fill="#424A63"/>
+<rect x="31" y="31" width="3" height="6" fill="#424A63"/>
+<polygon points="12,31 15,31 15,37 13,39 10,38 10,35" fill="#171923"/>
+<rect x="11" y="33" width="3" height="5" fill="#424A63"/>
+<rect x="10" y="36" width="3" height="3" fill="#F3EBDD"/>
+<polygon points="33,31 36,31 38,34 38,38 35,39 33,37" fill="#171923"/>
+<rect x="35" y="33" width="3" height="5" fill="#424A63"/>
+<rect x="36" y="36" width="3" height="3" fill="#F3EBDD"/>
+<rect x="17" y="38" width="6" height="7" fill="#171923"/>
+<rect x="18" y="39" width="4" height="5" fill="#F3EBDD"/>
+<rect x="18" y="42" width="4" height="2" fill="#D9D3C9"/>
+<rect x="27" y="38" width="6" height="7" fill="#171923"/>
+<rect x="28" y="39" width="4" height="5" fill="#F3EBDD"/>
+<rect x="28" y="42" width="4" height="2" fill="#D9D3C9"/>
+<rect x="23" y="31" width="2" height="9" fill="#222634"/>
+<rect x="21" y="32" width="2" height="3" fill="#D9D3C9"/>
+<rect x="26" y="32" width="2" height="3" fill="#D9D3C9"/>
+<polygon points="7,16 8,11 10,10 10,7 13,7 13,4 17,4 17,6 20,9 23,10 27,10 30,8 32,5 35,5 35,8 38,8 39,11 41,12 41,17 40,22 38,26 35,29 13,29 10,27 8,23" fill="#171923"/>
+<polygon points="10,16 11,12 13,11 13,8 16,8 16,7 17,9 20,11 23,12 27,12 30,10 33,8 34,9 34,11 37,11 38,13 39,16 39,21 37,24 34,27 14,27 11,25 9,21" fill="#59627D"/>
+<polygon points="13,10 14,8 16,8 17,10 20,12 18,13 15,12" fill="#F3EBDD"/>
+<polygon points="30,12 33,9 34,9 34,12 37,12 38,14 35,13 32,14" fill="#F3EBDD"/>
+<polygon points="10,20 14,20 16,22 19,23 29,23 32,21 36,20 39,20 38,23 35,25 32,27 16,27 12,25 10,23" fill="#F3EBDD"/>
+<rect x="13" y="22" width="4" height="3" fill="#D9D3C9"/>
+<rect x="33" y="22" width="4" height="3" fill="#D9D3C9"/>
+<polygon points="12,15 15,14 20,14 22,15 26,15 28,14 33,14 36,15 36,21 34,23 28,23 26,22 22,22 20,23 14,23 12,21" fill="#171923"/>
+<rect x="16" y="16" width="3" height="5" fill="#FFF5DE"/>
+<rect x="30" y="16" width="3" height="5" fill="#FFF5DE"/>
+<rect x="23" y="23" width="3" height="2" fill="#E8A3A4"/>
+<rect x="22" y="24" width="2" height="2" fill="#171923"/>
+<rect x="25" y="24" width="2" height="2" fill="#171923"/>
+<rect x="14" y="27" width="20" height="3" fill="#171923"/>
+<rect x="16" y="28" width="16" height="2" fill="#424A63"/>
 </g>
-<g>
-<polygon points="96,160 232,128 232,252 96,284" fill="#FF7A3C" opacity="1.0" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
-<polyline points="96,160 232,128" fill="none" stroke="#FFB45A" stroke-width="8" opacity=".85"/>
-<polygon points="248,124 392,92 392,216 248,248" fill="#7BD45A" opacity="1.0" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
-<polyline points="248,124 392,92" fill="none" stroke="#D7FF8A" stroke-width="8" opacity=".85"/>
-<polygon points="96,300 232,268 232,392 96,424" fill="#35B6C8" opacity="1.0" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
-<polyline points="96,300 232,268" fill="none" stroke="#8AF0FF" stroke-width="8" opacity=".85"/>
-<polygon points="248,264 392,232 392,356 248,388" fill="#4A4DC8" opacity="1.0" stroke="#000000" stroke-width="6" stroke-linejoin="round"/>
-<polyline points="248,264 392,232" fill="none" stroke="#8F93FF" stroke-width="8" opacity=".85"/>
-</g>  </g>
-  <text x="760" y="470" font-family="DejaVu Sans Mono, monospace" font-weight="bold" font-size="150" letter-spacing="14" fill="#F4F5FA">NEWOS</text>
-  <text x="766" y="536" font-family="DejaVu Sans Mono, monospace" font-size="30" letter-spacing="5" fill="#A1A5BB">A SMALL SYSTEM WITH ROOM TO GROW</text>
-  <rect x="766" y="580" width="760" height="6" fill="url(#rainbow)" rx="3"/>
-  <text x="766" y="640" font-family="DejaVu Sans Mono, monospace" font-size="24" letter-spacing="3" fill="#A1A5BB">0.3.0-gui / x86_64 / LIMINE</text>
-  <g opacity=".55">
-    <circle cx="1600" cy="860" r="6" fill="#7BD45A"/>
-    <circle cx="1640" cy="860" r="6" fill="#35B6C8"/>
-    <circle cx="1680" cy="860" r="6" fill="#4A4DC8"/>
-  </g>
+<text x="930" y="460" font-family="DejaVu Sans Mono, monospace" font-weight="bold" font-size="156" letter-spacing="12" fill="#F3EBDD">NEWOS</text>
+<text x="938" y="540" font-family="DejaVu Sans Mono, monospace" font-size="30" letter-spacing="4" fill="#A1A5BB">A SMALL SYSTEM WITH ROOM TO GROW</text>
+<rect x="938" y="584" width="620" height="6" fill="#75809B"/>
+<text x="938" y="650" font-family="DejaVu Sans Mono, monospace" font-size="24" letter-spacing="3" fill="#A1A5BB">0.3.0-gui / x86_64 / LIMINE</text>
 </svg>
