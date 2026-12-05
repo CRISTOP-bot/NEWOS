@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Generate the NEWOS brand family.
 
-The visual language is Windows 95 meets NEWOS: a four-pane waving flag in
-the NEWOS rainbow, chunky beveled icon tiles, and a dark navy boot/wallpaper
-plate with angular shards. Every SVG under brand/ is emitted from this file so
-the desktop, website and boot assets stay in sync.
+The official NEWOS mark is a single pixel-art cat mascot. This file emits the
+same crisp sprite for the application icon, favicon, boot splash and wallpapers
+so the website and system branding stay in sync. App icons retain their own
+visual language and are not part of the mascot mark.
 """
 
 import os
@@ -14,7 +14,6 @@ import subprocess
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BRAND = os.path.join(ROOT, "..", "brand")
 ICONS = os.path.join(BRAND, "app-icons")
-CONCEPTS = os.path.join(BRAND, "concepts")
 WEB = os.path.join(ROOT, "..", "web")
 
 # Windows 95 face colours plus the NEWOS rainbow.
@@ -39,15 +38,6 @@ DARKBLUE = "#102040"
 PERI = "#A1A5BB"
 TEAL = "#008080"
 
-# Waving four-pane flag, 512x512 coordinates.
-PANES = {
-    "tl": ("96,160 232,128 232,252 96,284", ORANGE, "#FFB45A"),
-    "tr": ("248,124 392,92 392,216 248,248", LIME, "#D7FF8A"),
-    "bl": ("96,300 232,268 232,392 96,424", CYAN, "#8AF0FF"),
-    "br": ("248,264 392,232 392,356 248,388", BLUE, "#8F93FF"),
-}
-
-
 def write(path, body):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
@@ -62,64 +52,89 @@ def head(w, h, label, crisp=False):
             f'{extra}>\n<title>{label}</title>\n')
 
 
-def flag_group(mono=False, shadow=False):
-    out = []
-    if shadow:
-        out.append('<g fill="#000" opacity=".35" transform="translate(10,12)">')
-        for points, _, _ in PANES.values():
-            out.append(f'<polygon points="{points}"/>')
-        out.append('</g>')
-    out.append('<g>')
-    for i, (key, (points, color, light)) in enumerate(PANES.items()):
-        fill = "currentColor" if mono else color
-        opacity = (1.0, 0.82, 0.64, 0.46)[i] if mono else 1.0
-        out.append(f'<polygon points="{points}" fill="{fill}"'
-                   f' opacity="{opacity}" stroke="{BLACK}" stroke-width="6"'
-                   ' stroke-linejoin="round"/>')
-        if not mono:
-            # a single chunky highlight along the top edge
-            x0, y0 = (int(v) for v in points.split()[0].split(","))
-            x2, y2 = (int(v) for v in points.split()[1].split(","))
-            out.append(f'<polyline points="{x0},{y0} {x2},{y2}" fill="none"'
-                       f' stroke="{light}" stroke-width="8" opacity=".85"/>')
-    out.append('</g>')
-    return "\n".join(out)
+def pixel_mascot(mono=False):
+    """Pixel-art NEWOS cat sprite on a 48x48 grid; no lettering or old mark."""
+    colors = {
+        "out": "#171923", "fur": "#F3EBDD", "fur2": "#D9D3C9",
+        "slate": "#59627D", "slate2": "#75809B", "hood": "#30364B",
+        "hoodhi": "#424A63", "eye": "#FFF5DE", "pink": "#E8A3A4",
+    }
+    if mono:
+        colors = {"out": "#11131B", "fur": "#F4F5FA", "fur2": "#D9DCE5",
+                  "slate": "#9AA1B4", "slate2": "#B9BECA", "hood": "#454B5C",
+                  "hoodhi": "#777E8F", "eye": "#FFFFFF", "pink": "#D9DCE5"}
+    parts = [
+        # tail, behind the body
+        '<polygon points="32,30 35,30 35,28 39,28 39,30 42,30 42,32 45,32 45,36 42,36 42,39 38,39 38,37 35,37 35,35 32,35" fill="{out}"/>',
+        '<polygon points="35,31 38,31 38,30 40,30 40,32 43,32 43,34 44,34 44,35 41,35 41,37 38,37 38,35 35,35" fill="{slate}"/>',
+        '<rect x="40" y="34" width="4" height="2" fill="{fur}"/>',
+        # hoodie and paws
+        '<polygon points="14,27 33,27 36,30 37,35 37,39 34,43 12,43 9,39 10,33 12,29" fill="{out}"/>',
+        '<polygon points="15,29 32,29 34,31 35,35 35,38 33,41 14,41 12,38 12,34 13,31" fill="{hood}"/>',
+        '<rect x="14" y="31" width="3" height="6" fill="{hoodhi}"/>',
+        '<rect x="31" y="31" width="3" height="6" fill="{hoodhi}"/>',
+        '<polygon points="12,31 15,31 15,37 13,39 10,38 10,35" fill="{out}"/>',
+        '<rect x="11" y="33" width="3" height="5" fill="{hoodhi}"/>',
+        '<rect x="10" y="36" width="3" height="3" fill="{fur}"/>',
+        '<polygon points="33,31 36,31 38,34 38,38 35,39 33,37" fill="{out}"/>',
+        '<rect x="35" y="33" width="3" height="5" fill="{hoodhi}"/>',
+        '<rect x="36" y="36" width="3" height="3" fill="{fur}"/>',
+        '<rect x="17" y="38" width="6" height="7" fill="{out}"/>',
+        '<rect x="18" y="39" width="4" height="5" fill="{fur}"/>',
+        '<rect x="18" y="42" width="4" height="2" fill="{fur2}"/>',
+        '<rect x="27" y="38" width="6" height="7" fill="{out}"/>',
+        '<rect x="28" y="39" width="4" height="5" fill="{fur}"/>',
+        '<rect x="28" y="42" width="4" height="2" fill="{fur2}"/>',
+        '<rect x="23" y="31" width="2" height="9" fill="#222634"/>',
+        '<rect x="21" y="32" width="2" height="3" fill="{fur2}"/>',
+        '<rect x="26" y="32" width="2" height="3" fill="{fur2}"/>',
+        # head and ears
+        '<polygon points="7,16 8,11 10,10 10,7 13,7 13,4 17,4 17,6 20,9 23,10 27,10 30,8 32,5 35,5 35,8 38,8 39,11 41,12 41,17 40,22 38,26 35,29 13,29 10,27 8,23" fill="{out}"/>',
+        '<polygon points="10,16 11,12 13,11 13,8 16,8 16,7 17,9 20,11 23,12 27,12 30,10 33,8 34,9 34,11 37,11 38,13 39,16 39,21 37,24 34,27 14,27 11,25 9,21" fill="{slate}"/>',
+        '<polygon points="13,10 14,8 16,8 17,10 20,12 18,13 15,12" fill="{fur}"/>',
+        '<polygon points="30,12 33,9 34,9 34,12 37,12 38,14 35,13 32,14" fill="{fur}"/>',
+        # cheeks, pixel visor and eyes
+        '<polygon points="10,20 14,20 16,22 19,23 29,23 32,21 36,20 39,20 38,23 35,25 32,27 16,27 12,25 10,23" fill="{fur}"/>',
+        '<rect x="13" y="22" width="4" height="3" fill="{fur2}"/>',
+        '<rect x="33" y="22" width="4" height="3" fill="{fur2}"/>',
+        '<polygon points="12,15 15,14 20,14 22,15 26,15 28,14 33,14 36,15 36,21 34,23 28,23 26,22 22,22 20,23 14,23 12,21" fill="{out}"/>',
+        '<rect x="16" y="16" width="3" height="5" fill="{eye}"/>',
+        '<rect x="30" y="16" width="3" height="5" fill="{eye}"/>',
+        '<rect x="23" y="23" width="3" height="2" fill="{pink}"/>',
+        '<rect x="22" y="24" width="2" height="2" fill="{out}"/>',
+        '<rect x="25" y="24" width="2" height="2" fill="{out}"/>',
+        # collar
+        '<rect x="14" y="27" width="20" height="3" fill="{out}"/>',
+        '<rect x="16" y="28" width="16" height="2" fill="{hoodhi}"/>',
+    ]
+    return "\n".join(part.format(**colors) for part in parts)
+
+
+def mascot_svg(label="NEWOS pixel-art mascot", background=None, mono=False):
+    body = head(48, 48, label, crisp=True)
+    if background:
+        body += f'<rect width="48" height="48" fill="{background}"/>\n'
+    body += '<g>\n' + pixel_mascot(mono=mono) + '\n</g>\n</svg>\n'
+    return body
 
 
 def master():
-    body = head(512, 512, "NEWOS") + (
-        '  <defs>\n'
-        '    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">\n'
-        f'      <stop stop-color="{NAVY}"/><stop offset="1" stop-color="{DEEP}"/>\n'
-        '    </linearGradient>\n'
-        '    <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">\n'
-        f'      <stop stop-color="{ORANGE}"/><stop offset=".33" stop-color="{LIME}"/>'
-        f'<stop offset=".66" stop-color="{CYAN}"/><stop offset="1" stop-color="{BLUE}"/>\n'
-        '    </linearGradient>\n'
-        '  </defs>\n'
-        '  <rect x="16" y="16" width="480" height="480" rx="96" fill="#080A18"/>\n'
-        '  <rect x="22" y="22" width="468" height="468" rx="90" fill="url(#tile)"/>\n'
-        '  <path d="M24 96h464" stroke="url(#rainbow)" stroke-width="6" opacity=".85"/>\n'
-        '  <path d="M76 420 436 76" stroke="#FFFFFF" stroke-width="26" opacity=".05"/>\n'
-        + flag_group(shadow=True) +
-        '\n</svg>\n')
+    body = head(512, 512, "NEWOS pixel-art cat mascot", crisp=True)
+    body += '<rect x="8" y="8" width="496" height="496" rx="72" fill="#ECE8DD"/>\n'
+    body += '<g transform="translate(0 0) scale(10.6666667)">\n' + pixel_mascot() + '\n</g>\n</svg>\n'
     return body
 
 
 def mono():
-    body = head(512, 512, "NEWOS monochrome mark") + flag_group(mono=True) + "\n</svg>\n"
+    body = head(512, 512, "NEWOS monochrome pixel-art cat mascot", crisp=True)
+    body += '<g transform="translate(0 0) scale(10.6666667)">\n' + pixel_mascot(mono=True) + '\n</g>\n</svg>\n'
     return body
 
 
 def boot():
-    body = head(512, 512, "NEWOS boot mark") + (
-        '  <defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1">\n'
-        f'    <stop stop-color="#1B1D36"/><stop offset="1" stop-color="#070812"/>\n'
-        '  </linearGradient></defs>\n'
-        '  <rect x="16" y="16" width="480" height="480" rx="96" fill="#05060E"/>\n'
-        '  <rect x="24" y="24" width="464" height="464" rx="88" fill="url(#b)"/>\n'
-        + flag_group(shadow=True) +
-        '\n</svg>\n')
+    body = head(512, 512, "NEWOS boot pixel-art cat mascot", crisp=True)
+    body += '<rect x="8" y="8" width="496" height="496" rx="72" fill="#101522"/>\n'
+    body += '<g transform="translate(0 0) scale(10.6666667)">\n' + pixel_mascot() + '\n</g>\n</svg>\n'
     return body
 
 
@@ -259,143 +274,63 @@ ICON_BUILDERS = {
 }
 
 
+def mascot_group(tx, ty, scale, mono=False):
+    return (f'<g transform="translate({tx} {ty}) scale({scale})">\n'
+            + pixel_mascot(mono=mono) + '\n</g>\n')
+
+
 def favicon():
-    body = head(64, 64, "NEWOS") + (
-        '<rect x="2" y="2" width="60" height="60" rx="14" fill="#0B0B1A"/>'
-        '<rect x="5" y="5" width="54" height="54" rx="11" fill="#29305D"/>'
-        '<g stroke="#000" stroke-width="1.5" stroke-linejoin="round">'
-        f'<polygon points="12,21 31,17 31,31 12,35" fill="{ORANGE}"/>'
-        f'<polygon points="34,16 52,12 52,26 34,30" fill="{LIME}"/>'
-        f'<polygon points="12,38 31,34 31,48 12,52" fill="{CYAN}"/>'
-        f'<polygon points="34,33 52,29 52,43 34,47" fill="{BLUE}"/>'
-        '</g>\n</svg>\n')
-    return body
+    body = head(64, 64, "NEWOS pixel-art cat mascot", crisp=True)
+    body += '<rect x="2" y="2" width="60" height="60" rx="10" fill="#ECE8DD"/>\n'
+    body += mascot_group(2, 2, 1.25)
+    return body + '</svg>\n'
 
 
 # --- Limine wallpaper and splash ------------------------------------------
 
 def wallpaper():
-    body = head(1920, 1080, "NEWOS boot wallpaper") + (
-        '  <defs>\n'
-        '    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">\n'
-        f'      <stop stop-color="#080A18"/><stop offset=".55" stop-color="{NAVY}"/>'
-        f'<stop offset="1" stop-color="#0B0B1A"/>\n'
-        '    </linearGradient>\n'
-        '    <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">\n'
-        f'      <stop stop-color="{ORANGE}"/><stop offset=".33" stop-color="{LIME}"/>'
-        f'<stop offset=".66" stop-color="{CYAN}"/><stop offset="1" stop-color="{BLUE}"/>\n'
-        '    </linearGradient>\n'
-        '  </defs>\n'
-        '  <rect width="1920" height="1080" fill="url(#bg)"/>\n'
-        '  <g opacity=".22">\n'
-        f'    <polygon points="0,0 520,0 160,620 0,780" fill="{BLUE}"/>\n'
-        f'    <polygon points="1920,0 1920,420 1420,180 1680,0" fill="{CYAN}"/>\n'
-        f'    <polygon points="1920,1080 1220,1080 1560,700 1920,620" fill="{ORANGE}"/>\n'
-        f'    <polygon points="0,1080 0,720 420,1080" fill="{LIME}"/>\n'
-        '  </g>\n'
-        '  <g opacity=".35">\n'
-        f'    <polygon points="760,0 980,0 1260,1080 1080,1080" fill="{NAVY}"/>\n'
-        f'    <polygon points="1190,0 1280,0 1600,1080 1500,1080" fill="{DEEP}"/>\n'
-        '  </g>\n'
-        '  <g transform="translate(170,290) scale(.72)">\n'
-        + flag_group(shadow=True) +
-        '  </g>\n'
-        '  <text x="760" y="470" font-family="DejaVu Sans Mono, monospace"'
-        ' font-weight="bold" font-size="150" letter-spacing="14"'
-        f' fill="{WHITE}">NEWOS</text>\n'
-        '  <text x="766" y="536" font-family="DejaVu Sans Mono, monospace"'
-        ' font-size="30" letter-spacing="5"'
-        f' fill="{PERI}">A SMALL SYSTEM WITH ROOM TO GROW</text>\n'
-        '  <rect x="766" y="580" width="760" height="6" fill="url(#rainbow)" rx="3"/>\n'
-        '  <text x="766" y="640" font-family="DejaVu Sans Mono, monospace"'
-        f' font-size="24" letter-spacing="3" fill="{PERI}">0.3.0-gui / x86_64 / LIMINE</text>\n'
-        '  <g opacity=".55">\n'
-        f'    <circle cx="1600" cy="860" r="6" fill="{LIME}"/>\n'
-        f'    <circle cx="1640" cy="860" r="6" fill="{CYAN}"/>\n'
-        f'    <circle cx="1680" cy="860" r="6" fill="{BLUE}"/>\n'
-        '  </g>\n'
-        '</svg>\n')
+    body = head(1920, 1080, "NEWOS boot wallpaper", crisp=True) + (
+        '  <rect width="1920" height="1080" fill="#101522"/>\n'
+        '  <path d="M0 0h1920v18H0z" fill="#343D58"/>\n'
+        '  <path d="M0 1062h1920v18H0z" fill="#343D58"/>\n'
+        '  <g opacity=".22"><path d="M0 0h380L0 540z" fill="#59627D"/>'
+        '<path d="M1920 1080h-420l420-500z" fill="#424A63"/></g>\n')
+    body += mascot_group(180, 130, 16)
+    body += ('<text x="930" y="460" font-family="DejaVu Sans Mono, monospace" '
+             'font-weight="bold" font-size="156" letter-spacing="12" fill="#F3EBDD">NEWOS</text>\n'
+             '<text x="938" y="540" font-family="DejaVu Sans Mono, monospace" '
+             'font-size="30" letter-spacing="4" fill="#A1A5BB">A SMALL SYSTEM WITH ROOM TO GROW</text>\n'
+             '<rect x="938" y="584" width="620" height="6" fill="#75809B"/>\n'
+             '<text x="938" y="650" font-family="DejaVu Sans Mono, monospace" '
+             'font-size="24" letter-spacing="3" fill="#A1A5BB">0.3.0-gui / x86_64 / LIMINE</text>\n'
+             '</svg>\n')
     return body
 
 
 def desktop_wallpaper():
-    """In-OS wallpaper: the same visual language as the Limine plate, minus
-    the boot-menu copy so it can sit behind desktop icons and windows."""
-    body = head(1920, 1080, "NEWOS desktop wallpaper") + (
-        '  <defs>\n'
-        '    <linearGradient id="bgw" x1="0" y1="0" x2="1" y2="1">\n'
-        f'      <stop stop-color="#080A18"/><stop offset=".55" stop-color="{NAVY}"/>'
-        f'<stop offset="1" stop-color="#0B0B1A"/>\n'
-        '    </linearGradient>\n'
-        '    <linearGradient id="rainboww" x1="0" y1="0" x2="1" y2="0">\n'
-        f'      <stop stop-color="{ORANGE}"/><stop offset=".33" stop-color="{LIME}"/>'
-        f'<stop offset=".66" stop-color="{CYAN}"/><stop offset="1" stop-color="{BLUE}"/>\n'
-        '    </linearGradient>\n'
-        '  </defs>\n'
-        '  <rect width="1920" height="1080" fill="url(#bgw)"/>\n'
-        '  <g opacity=".22">\n'
-        f'    <polygon points="0,0 520,0 160,620 0,780" fill="{BLUE}"/>\n'
-        f'    <polygon points="1920,0 1920,420 1420,180 1680,0" fill="{CYAN}"/>\n'
-        f'    <polygon points="1920,1080 1220,1080 1560,700 1920,620" fill="{ORANGE}"/>\n'
-        f'    <polygon points="0,1080 0,720 420,1080" fill="{LIME}"/>\n'
-        '  </g>\n'
-        '  <g opacity=".35">\n'
-        f'    <polygon points="760,0 980,0 1260,1080 1080,1080" fill="{NAVY}"/>\n'
-        f'    <polygon points="1190,0 1280,0 1600,1080 1500,1080" fill="{DEEP}"/>\n'
-        '  </g>\n'
-        # The mark lives in the top-right corner, clear of the icon column
-        # and of the taskbar, so windows can still cover it.
-        '  <g transform="translate(1400,90) scale(.85)" opacity=".9">\n'
-        + flag_group(shadow=True) +
-        '  </g>\n'
-        '  <rect x="1400" y="600" width="360" height="5" fill="url(#rainboww)"'
-        ' rx="2" opacity=".7"/>\n'
-        '</svg>\n')
-    return body
+    """In-OS wallpaper with the NEWOS pixel mascot, without boot-menu copy."""
+    body = head(1920, 1080, "NEWOS desktop wallpaper", crisp=True) + (
+        '  <rect width="1920" height="1080" fill="#101522"/>\n'
+        '  <path d="M0 0h1920v16H0z" fill="#343D58" opacity=".75"/>\n'
+        '  <g opacity=".18"><path d="M0 1080V760L360 1080z" fill="#59627D"/>'
+        '<path d="M1920 0v320L1560 0z" fill="#424A63"/></g>\n')
+    body += mascot_group(1430, 112, 9)
+    return body + '</svg>\n'
 
 
 def splash():
-    body = head(640, 400, "NEWOS splash") + (
-        '  <defs><linearGradient id="s" x1="0" y1="0" x2="1" y2="1">\n'
-        f'    <stop stop-color="{NAVY}"/><stop offset="1" stop-color="#080A18"/>\n'
-        '  </linearGradient></defs>\n'
-        '  <rect width="640" height="400" fill="url(#s)"/>\n'
-        '  <g opacity=".25">\n'
-        f'    <polygon points="0,0 220,0 80,400 0,400" fill="{BLUE}"/>\n'
-        f'    <polygon points="640,0 640,180 470,60 520,0" fill="{CYAN}"/>\n'
-        '  </g>\n'
-        '  <g transform="translate(66,52) scale(.5)">\n'
-        + flag_group(shadow=True) +
-        '  </g>\n'
-        '  <text x="330" y="180" font-family="DejaVu Sans Mono, monospace"'
-        ' font-weight="bold" font-size="54" letter-spacing="5"'
-        f' fill="{WHITE}">NEWOS</text>\n'
-        '  <text x="334" y="216" font-family="DejaVu Sans Mono, monospace"'
-        ' font-size="13" letter-spacing="2"'
-        f' fill="{PERI}">A SMALL SYSTEM WITH ROOM TO GROW</text>\n'
-        '  <rect x="334" y="238" width="230" height="4" fill="url(#r)" rx="2"/>\n'
-        '  <text x="334" y="278" font-family="DejaVu Sans Mono, monospace"'
-        f' font-size="12" fill="{PERI}">0.3.0-gui / x86_64</text>\n'
-        '</svg>\n')
-    # give the splash its own gradient id
-    body = body.replace('<rect x="334" y="238" width="230" height="4" fill="url(#r)" rx="2"/>',
-                        f'<rect x="334" y="238" width="230" height="4" fill="{BLUE}" rx="2"/>')
-    return body
-
-
-def concept(name, variant):
-    body = head(512, 512, name) + (
-        '  <rect x="16" y="16" width="480" height="480" rx="96" fill="#0B0B1A"/>\n'
-        '  <rect x="24" y="24" width="464" height="464" rx="88" fill="#1B1D36"/>\n')
-    if variant == 0:
-        body += flag_group(shadow=True)
-    elif variant == 1:
-        body += ('<g transform="rotate(-8 256 256)">' + flag_group(shadow=True) + '</g>')
-    elif variant == 2:
-        body += ('<g transform="scale(.82) translate(56 56)">' + flag_group(shadow=True) + '</g>')
-    else:
-        body += ('<g opacity=".7">' + flag_group(mono=True) + '</g>')
-    body += "\n</svg>\n"
+    body = head(640, 400, "NEWOS pixel-art splash", crisp=True) + (
+        '  <rect width="640" height="400" fill="#101522"/>\n'
+        '  <path d="M0 0h640v8H0z" fill="#343D58"/>\n')
+    body += mascot_group(28, 12, 7.6)
+    body += ('<text x="390" y="174" font-family="DejaVu Sans Mono, monospace" '
+             'font-weight="bold" font-size="43" letter-spacing="3" fill="#F3EBDD">NEWOS</text>\n'
+             '<text x="392" y="208" font-family="DejaVu Sans Mono, monospace" '
+             'font-size="12" letter-spacing="1" fill="#A1A5BB">A SMALL SYSTEM WITH ROOM TO GROW</text>\n'
+             '<rect x="392" y="232" width="210" height="4" fill="#75809B"/>\n'
+             '<text x="392" y="266" font-family="DejaVu Sans Mono, monospace" '
+             'font-size="12" fill="#A1A5BB">0.3.0-gui / x86_64</text>\n'
+             '</svg>\n')
     return body
 
 
@@ -415,23 +350,26 @@ def render(svg_path, png_path, width=None):
 def main():
     os.makedirs(BRAND, exist_ok=True)
     os.makedirs(ICONS, exist_ok=True)
-    os.makedirs(CONCEPTS, exist_ok=True)
     os.makedirs(os.path.join(WEB, "assets"), exist_ok=True)
 
     write(os.path.join(BRAND, "newos.svg"), master())
     write(os.path.join(BRAND, "newos-mono.svg"), mono())
     write(os.path.join(BRAND, "newos-boot.svg"), boot())
+    write(os.path.join(BRAND, "newos-mascot.svg"), mascot_svg())
+    write(os.path.join(WEB, "assets", "newos-mascot.svg"), mascot_svg())
     write(os.path.join(WEB, "favicon.svg"), favicon())
     write(os.path.join(BRAND, "newos-limine.svg"), wallpaper())
     write(os.path.join(BRAND, "newos-wallpaper.svg"), desktop_wallpaper())
     write(os.path.join(BRAND, "newos-splash.svg"), splash())
     for name, builder in ICON_BUILDERS.items():
         write(os.path.join(ICONS, name + ".svg"), builder())
-    for i, name in enumerate(("n1-split", "n2-frames", "n3-stack", "n4-flat")):
-        write(os.path.join(CONCEPTS, name + ".svg"), concept(name, i))
 
     render(os.path.join(BRAND, "newos.svg"),
            os.path.join(BRAND, "newos-1024.png"), 1024)
+    render(os.path.join(BRAND, "newos-mascot.svg"),
+           os.path.join(BRAND, "newos-mascot.png"), 1024)
+    render(os.path.join(BRAND, "newos-mascot.svg"),
+           os.path.join(WEB, "assets", "newos-mascot.png"), 1024)
     render(os.path.join(WEB, "favicon.svg"),
            os.path.join(WEB, "favicon.png"), 64)
     render(os.path.join(BRAND, "newos-limine.svg"),

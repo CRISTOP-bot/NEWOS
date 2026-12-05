@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/newos.svg" alt="Identidad gráfica de NEWOS" width="88">
+  <img src="brand/newos.svg" alt="Mascota pixel art oficial de NEWOS" width="88">
 </p>
 
 <h1 align="center">NEWOS</h1>
@@ -27,10 +27,10 @@ Imágenes del proyecto tomadas durante ejecuciones en QEMU. Son capturas de NEWO
 | ![Escritorio NEWOS en QEMU](web/assets/desktop.png) | ![Explorador de archivos VOXEL en NEWOS](web/assets/voxel.png) |
 | Consola de arranque | Aplicaciones en el framebuffer |
 | ![Consola de arranque NEWOS](web/assets/boot.png) | ![DOOM 1.10 en NEWOS](web/assets/doom.png) |
-| GNU nano | Tema alternativo del escritorio |
-| ![GNU nano en NEWOS](web/assets/nano-full.png) | ![Tema alternativo del escritorio NEWOS](web/assets/desktop-win95.png) |
 
 [Ver la galería completa en el sitio web](https://cristop-bot.github.io/NEWOS/#capturas).
+
+La mascota oficial de NEWOS es un gato en pixel art. El recurso aislado y con fondo transparente está en [`brand/newos-mascot.png`](brand/newos-mascot.png); el icono y las imágenes de arranque usan la misma identidad.
 
 ## Estado del proyecto
 
