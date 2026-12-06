@@ -325,6 +325,9 @@ MKSH_EMBED      := $(BUILD_DIR)/obj/userland/mksh.bin.o
 # Upstream GNU sed (GPL-3.0+) static musl ET_EXEC.
 SED_BIN         := ports/sed/sed
 SED_EMBED       := $(BUILD_DIR)/obj/userland/sed.bin.o
+# Upstream lz4 (BSD 2-Clause) static musl ET_EXEC.
+LZ4_BIN         := ports/lz4/lz4
+LZ4_EMBED       := $(BUILD_DIR)/obj/userland/lz4.bin.o
 # VOXEL (MIT): software graphics stack + classic desktop. Built from the
 # vendored source with the host compiler against the NEWOS sysroot.
 VOXEL_DIR       := ports/voxel
@@ -500,7 +503,7 @@ OBJS            := $(OBJS_C) $(OBJS_ASM) $(HELLO_EMBED) $(INIT_EMBED) \
                    $(SAMPLE_NEW_EMBED) $(NSH_RC_EMBED) \
                    $(NANO_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
                    $(TCC_EMBED) $(VOXEL_EMBED) $(Q2_EMBED) $(Q2_PAK_EMBED) $(SDK_PKG_EMBED) $(MINI_Z3_EMBED) \
-                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(BZIP2_EMBED) $(MKSH_EMBED) $(SED_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
+                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(BZIP2_EMBED) $(MKSH_EMBED) $(SED_EMBED) $(LZ4_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
 
 
 INCLUDE         := -Iinclude -I. -Ilib/kernel -Iarch/$(ARCH)/include \
@@ -788,6 +791,13 @@ $(SED_EMBED): $(SED_BIN)
 	$(Q)cp $< $(BUILD_DIR)/sed.elf
 	$(E) "  EMB sed ($(notdir $(SED_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/sed.bin.o sed.elf
+
+# Upstream lz4: static Linux/musl ET_EXEC embedded as /bin/lz4.
+$(LZ4_EMBED): $(LZ4_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/lz4.elf
+	$(E) "  EMB lz4 ($(notdir $(LZ4_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/lz4.bin.o lz4.elf
 
 # VOXEL is NEWOS-native source (no libc dependency of its own): compile it
 # against the sysroot and expose the demo as /bin/voxel.
