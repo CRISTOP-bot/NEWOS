@@ -36,8 +36,8 @@ CORE_SRCS="src/graphics/surface.c src/graphics/compositor.c \
 src/theme/classic.c src/graphics/bmp.c src/input/keymap.c"
 APP_SRCS="apps/about/about.c apps/explorer/explorer.c apps/settings/settings.c \
 apps/run/run.c apps/terminal/term.c apps/helloworld/helloworld.c \
-apps/editor/editor.c apps/imageview/imageview.c apps/common/app_registry.c \
-apps/common/virtual_keyboard.c"
+apps/editor/editor.c apps/imageview/imageview.c apps/calc/calc.c \
+apps/common/app_registry.c apps/common/virtual_keyboard.c"
 BACKEND_SRCS="src/platform/newos/framebuffer.c src/platform/newos/input.c \
 src/platform/newos/syscall.c src/platform/newos/apps.c"
 
