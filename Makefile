@@ -316,6 +316,12 @@ FIGLET_EMBED    := $(BUILD_DIR)/obj/userland/figlet.bin.o
 # Upstream GNU patch (GPL-3.0+) static musl ET_EXEC via Linux SYSCALL entry.
 PATCH_BIN       := ports/patch/patch
 PATCH_EMBED     := $(BUILD_DIR)/obj/userland/patch.bin.o
+# Upstream bzip2 (bzip2-1.0.6 license) static musl ET_EXEC.
+BZIP2_BIN       := ports/bzip2/bzip2
+BZIP2_EMBED     := $(BUILD_DIR)/obj/userland/bzip2.bin.o
+# Upstream mksh (MirOS) static musl ET_EXEC.
+MKSH_BIN        := ports/mksh/mksh
+MKSH_EMBED      := $(BUILD_DIR)/obj/userland/mksh.bin.o
 # VOXEL (MIT): software graphics stack + classic desktop. Built from the
 # vendored source with the host compiler against the NEWOS sysroot.
 VOXEL_DIR       := ports/voxel
@@ -491,7 +497,7 @@ OBJS            := $(OBJS_C) $(OBJS_ASM) $(HELLO_EMBED) $(INIT_EMBED) \
                    $(SAMPLE_NEW_EMBED) $(NSH_RC_EMBED) \
                    $(NANO_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
                    $(TCC_EMBED) $(VOXEL_EMBED) $(Q2_EMBED) $(Q2_PAK_EMBED) $(SDK_PKG_EMBED) $(MINI_Z3_EMBED) \
-                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
+                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(BZIP2_EMBED) $(MKSH_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
 
 
 INCLUDE         := -Iinclude -I. -Ilib/kernel -Iarch/$(ARCH)/include \
@@ -758,6 +764,20 @@ $(PATCH_EMBED): $(PATCH_BIN)
 	$(Q)cp $< $(BUILD_DIR)/patch.elf
 	$(E) "  EMB patch ($(notdir $(PATCH_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/patch.bin.o patch.elf
+
+# Upstream bzip2: static Linux/musl ET_EXEC embedded as /bin/bzip2.
+$(BZIP2_EMBED): $(BZIP2_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/bzip2.elf
+	$(E) "  EMB bzip2 ($(notdir $(BZIP2_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/bzip2.bin.o bzip2.elf
+
+# Upstream mksh: static Linux/musl ET_EXEC embedded as /bin/mksh.
+$(MKSH_EMBED): $(MKSH_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/mksh.elf
+	$(E) "  EMB mksh ($(notdir $(MKSH_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/mksh.bin.o mksh.elf
 
 # VOXEL is NEWOS-native source (no libc dependency of its own): compile it
 # against the sysroot and expose the demo as /bin/voxel.
@@ -1312,6 +1332,16 @@ figlet-port:
 patch-port:
 	$(E) "Building upstream patch (static) for NEWOS ..."
 	$(Q)bash scripts/build-patch.sh $(PATCH_BIN)
+
+.PHONY: bzip2-port
+bzip2-port:
+	$(E) "Building upstream bzip2 (static) for NEWOS ..."
+	$(Q)bash scripts/build-bzip2.sh $(BZIP2_BIN)
+
+.PHONY: mksh-port
+mksh-port:
+	$(E) "Building upstream mksh (static) for NEWOS ..."
+	$(Q)bash scripts/build-mksh.sh $(MKSH_BIN)
 
 # repo: regenerate the full Debian-like repository (all built .new packages)
 # from the build outputs. The result in repo/ can be served by any static
