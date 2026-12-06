@@ -38,7 +38,8 @@ APP_SRCS="apps/about/about.c apps/explorer/explorer.c apps/settings/settings.c \
 apps/run/run.c apps/terminal/term.c apps/helloworld/helloworld.c \
 apps/editor/editor.c apps/imageview/imageview.c apps/calc/calc.c \
 apps/sysinfo/sysinfo.c apps/clock/clock.c apps/notes/notes.c \
-apps/tictactoe/tictactoe.c apps/common/app_registry.c apps/common/virtual_keyboard.c"
+apps/tictactoe/tictactoe.c apps/hexview/hexview.c apps/common/app_registry.c \
+apps/common/virtual_keyboard.c"
 BACKEND_SRCS="src/platform/newos/framebuffer.c src/platform/newos/input.c \
 src/platform/newos/syscall.c src/platform/newos/apps.c"
 
