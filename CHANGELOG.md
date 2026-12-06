@@ -467,7 +467,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `web/dl`; `make web` serves it locally.
 
 ### Removed
-- Nova: the pinned `ports/nova` submodule (BoredOS compositor, GPL-3.0), the
+- Nova: the pinned `ports/nova` submodule (external GPL-3.0 compositor), the
   adapted NTK slice under `user/programs/desktop/nova`, the `WNOVA` preview
   window, `docs/nova-porting.md` and the `check-nova` host tests. The NTK code
   was GPL-3.0-only inside an otherwise MIT tree; the desktop now draws through

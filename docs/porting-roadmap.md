@@ -1,9 +1,8 @@
 # Userland ports and ARM64 roadmap
 
-This document records what is already available in NEWOS, what was found in
-`/home/cristopher/BoredOS`, and the prerequisites for the requested editor,
-compiler, and second architecture. A directory or config file is not evidence
-that an architecture or program can boot and run.
+This document records what is already available in NEWOS and the prerequisites
+for the requested editor, compiler, and second architecture. A directory or
+config file is not evidence that an architecture or program can boot and run.
 
 ## Requested programs
 
@@ -64,9 +63,9 @@ The port is **experimental and local-only** — useful as a syscall-coverage
 starting point, not a fully working VCS on NEWOS today. See
 `ports/git/README.md`.
 
-## BoredOS port inventory
+## Port inventory
 
-| BoredOS component | NEWOS status | Next useful action |
+| Component | NEWOS status | Next useful action |
 | --- | --- | --- |
 | Kilo | Retired; GNU nano 8.4 is `/bin/nano` | No action (see `ports/nano/README.md`) |
 | Lua | `user/programs/lua/` exists | Audit runtime coverage and package integration |
@@ -83,13 +82,7 @@ starting point, not a fully working VCS on NEWOS today. See
 | nyancat | Ported: `/bin/nyancat` (NCSA), static musl ET_EXEC through the Linux `syscall` entry | Terminal animation; depends on console/TTY behavior. See `ports/nyancat/README.md` |
 | nasm | Ported: `/bin/nasm` 2.16.03 (BSD-2-Clause), static musl ET_EXEC through the Linux `syscall` entry | Single-process assembler; output to VFS files. See `ports/nasm/README.md` |
 | AHCI and ext4 | NEWOS has AHCI and ext4 source trees, but storage is not a complete persistent user-facing system | Finish block-device/VFS integration and persistence before relying on disk-backed toolchains |
-| e1000, RTL8139, VirtIO and lwIP | NEWOS has a PCnet driver and loopback self-test, but no IP stack or socket ABI | Port concepts and tests selectively; implement the network stack before promising BoredOS-compatible networking |
-
-BoredOS is GPL-3.0. Its kernel and userland code must not be copied into the
-proprietary NEWOS codebase without resolving the project's licensing model.
-For each candidate, check its own license rather than assuming the enclosing
-repository's license applies. Reimplementing an interface or porting a
-permissively licensed standalone component is a separate decision.
+| e1000, RTL8139, VirtIO and lwIP | NEWOS has a PCnet driver and loopback self-test, but no IP stack or socket ABI | Port concepts and tests selectively; implement the network stack before promising full networking |
 
 ## ARM64 status and implementation sequence
 
