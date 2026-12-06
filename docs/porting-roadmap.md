@@ -81,6 +81,8 @@ starting point, not a fully working VCS on NEWOS today. See
 | dos2unix | Ported: `/bin/dos2unix` 7.5.2 (BSD-2-Clause), static musl ET_EXEC through the Linux `syscall` entry | Local file conversion only. See `ports/dos2unix/README.md` |
 | nyancat | Ported: `/bin/nyancat` (NCSA), static musl ET_EXEC through the Linux `syscall` entry | Terminal animation; depends on console/TTY behavior. See `ports/nyancat/README.md` |
 | nasm | Ported: `/bin/nasm` 2.16.03 (BSD-2-Clause), static musl ET_EXEC through the Linux `syscall` entry | Single-process assembler; output to VFS files. See `ports/nasm/README.md` |
+| figlet | Ported: `/bin/figlet` 2.2.5 (BSD-3-Clause), static musl ET_EXEC through the Linux `syscall` entry | Needs font files in VFS for full use. See `ports/figlet/README.md` |
+| patch | Ported: `/bin/patch` 2.7.6 (GPL-3.0+), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec for shell/ed helpers. See `ports/patch/README.md` |
 | AHCI and ext4 | NEWOS has AHCI and ext4 source trees, but storage is not a complete persistent user-facing system | Finish block-device/VFS integration and persistence before relying on disk-backed toolchains |
 | e1000, RTL8139, VirtIO and lwIP | NEWOS has a PCnet driver and loopback self-test, but no IP stack or socket ABI | Port concepts and tests selectively; implement the network stack before promising full networking |
 

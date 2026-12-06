@@ -310,6 +310,12 @@ NYANCAT_EMBED   := $(BUILD_DIR)/obj/userland/nyancat.bin.o
 # Upstream NASM (BSD-2-Clause) static musl ET_EXEC via Linux SYSCALL entry.
 NASM_BIN        := ports/nasm/nasm
 NASM_EMBED      := $(BUILD_DIR)/obj/userland/nasm.bin.o
+# Upstream figlet (BSD-3-Clause) static musl ET_EXEC via Linux SYSCALL entry.
+FIGLET_BIN      := ports/figlet/figlet
+FIGLET_EMBED    := $(BUILD_DIR)/obj/userland/figlet.bin.o
+# Upstream GNU patch (GPL-3.0+) static musl ET_EXEC via Linux SYSCALL entry.
+PATCH_BIN       := ports/patch/patch
+PATCH_EMBED     := $(BUILD_DIR)/obj/userland/patch.bin.o
 # VOXEL (MIT): software graphics stack + classic desktop. Built from the
 # vendored source with the host compiler against the NEWOS sysroot.
 VOXEL_DIR       := ports/voxel
@@ -485,7 +491,7 @@ OBJS            := $(OBJS_C) $(OBJS_ASM) $(HELLO_EMBED) $(INIT_EMBED) \
                    $(SAMPLE_NEW_EMBED) $(NSH_RC_EMBED) \
                    $(NANO_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
                    $(TCC_EMBED) $(VOXEL_EMBED) $(Q2_EMBED) $(Q2_PAK_EMBED) $(SDK_PKG_EMBED) $(MINI_Z3_EMBED) \
-                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
+                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
 
 
 INCLUDE         := -Iinclude -I. -Ilib/kernel -Iarch/$(ARCH)/include \
@@ -738,6 +744,20 @@ $(NASM_EMBED): $(NASM_BIN)
 	$(Q)cp $< $(BUILD_DIR)/nasm.elf
 	$(E) "  EMB nasm ($(notdir $(NASM_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/nasm.bin.o nasm.elf
+
+# Upstream figlet: static Linux/musl ET_EXEC embedded as /bin/figlet.
+$(FIGLET_EMBED): $(FIGLET_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/figlet.elf
+	$(E) "  EMB figlet ($(notdir $(FIGLET_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/figlet.bin.o figlet.elf
+
+# Upstream GNU patch: static Linux/musl ET_EXEC embedded as /bin/patch.
+$(PATCH_EMBED): $(PATCH_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/patch.elf
+	$(E) "  EMB patch ($(notdir $(PATCH_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/patch.bin.o patch.elf
 
 # VOXEL is NEWOS-native source (no libc dependency of its own): compile it
 # against the sysroot and expose the demo as /bin/voxel.
@@ -1282,6 +1302,16 @@ nyancat-port:
 nasm-port:
 	$(E) "Building upstream nasm (static) for NEWOS ..."
 	$(Q)bash scripts/build-nasm.sh $(NASM_BIN)
+
+.PHONY: figlet-port
+figlet-port:
+	$(E) "Building upstream figlet (static) for NEWOS ..."
+	$(Q)bash scripts/build-figlet.sh $(FIGLET_BIN)
+
+.PHONY: patch-port
+patch-port:
+	$(E) "Building upstream patch (static) for NEWOS ..."
+	$(Q)bash scripts/build-patch.sh $(PATCH_BIN)
 
 # repo: regenerate the full Debian-like repository (all built .new packages)
 # from the build outputs. The result in repo/ can be served by any static
