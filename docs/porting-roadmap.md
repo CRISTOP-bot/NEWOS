@@ -83,6 +83,14 @@ starting point, not a fully working VCS on NEWOS today. See
 | nasm | Ported: `/bin/nasm` 2.16.03 (BSD-2-Clause), static musl ET_EXEC through the Linux `syscall` entry | Single-process assembler; output to VFS files. See `ports/nasm/README.md` |
 | figlet | Ported: `/bin/figlet` 2.2.5 (BSD-3-Clause), static musl ET_EXEC through the Linux `syscall` entry | Needs font files in VFS for full use. See `ports/figlet/README.md` |
 | patch | Ported: `/bin/patch` 2.7.6 (GPL-3.0+), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec for shell/ed helpers. See `ports/patch/README.md` |
+| bzip2 | Ported: `/bin/bzip2` 1.0.8 (bzip2 license), static musl ET_EXEC through the Linux `syscall` entry | Single binary also acts as bunzip2/bzcat by argv[0]. See `ports/bzip2/README.md` |
+| mksh | Ported: `/bin/mksh` R59c (MirOS), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec; limited job control. See `ports/mksh/README.md` |
+| sed | Ported: `/bin/sed` 4.9 (GPL-3.0+), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec. See `ports/sed/README.md` |
+| lz4 | Ported: `/bin/lz4` 1.10.0 (BSD-2-Clause/GPLv2), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec. See `ports/lz4/README.md` |
+| mawk | Ported: `/bin/mawk` 1.3.4-20250131 (GPL-2.0), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec. See `ports/mawk/README.md` |
+| zstd | Ported: `/bin/zstd` 1.5.7 (BSD/GPLv2), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec. See `ports/zstd/README.md` |
+| xz | Ported: `/bin/xz` 5.4.6 (public domain/permissive), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec. See `ports/xz/README.md` |
+| gzip | Ported: `/bin/gzip` 1.13 (GPL-3.0+), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec. See `ports/gzip/README.md` |
 | AHCI and ext4 | NEWOS has AHCI and ext4 source trees, but storage is not a complete persistent user-facing system | Finish block-device/VFS integration and persistence before relying on disk-backed toolchains |
 | e1000, RTL8139, VirtIO and lwIP | NEWOS has a PCnet driver and loopback self-test, but no IP stack or socket ABI | Port concepts and tests selectively; implement the network stack before promising full networking |
 
