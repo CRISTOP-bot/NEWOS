@@ -292,6 +292,24 @@ FASTFETCH_EMBED := $(BUILD_DIR)/obj/userland/fastfetch.bin.o
 # same compatibility path as busybox/nano/tcc. See scripts/build-git.sh.
 GIT_BIN         := ports/git/git
 GIT_EMBED       := $(BUILD_DIR)/obj/userland/git.bin.o
+# Upstream Lua (MIT) static musl ET_EXEC via Linux SYSCALL entry.
+LUA_BIN         := ports/lua/lua
+LUA_EMBED       := $(BUILD_DIR)/obj/userland/lua.bin.o
+# Upstream SQLite3 shell (public domain) static musl ET_EXEC via Linux SYSCALL entry.
+SQLITE3_BIN     := ports/sqlite3/sqlite3
+SQLITE3_EMBED   := $(BUILD_DIR)/obj/userland/sqlite3.bin.o
+# Upstream QuickJS qjs (MIT) static musl ET_EXEC via Linux SYSCALL entry.
+QJS_BIN         := ports/quickjs/qjs
+QJS_EMBED       := $(BUILD_DIR)/obj/userland/qjs.bin.o
+# Upstream dos2unix (BSD-2-Clause) static musl ET_EXEC via Linux SYSCALL entry.
+DOS2UNIX_BIN    := ports/dos2unix/dos2unix
+DOS2UNIX_EMBED  := $(BUILD_DIR)/obj/userland/dos2unix.bin.o
+# Upstream nyancat (NCSA) static musl ET_EXEC via Linux SYSCALL entry.
+NYANCAT_BIN     := ports/nyancat/nyancat
+NYANCAT_EMBED   := $(BUILD_DIR)/obj/userland/nyancat.bin.o
+# Upstream NASM (BSD-2-Clause) static musl ET_EXEC via Linux SYSCALL entry.
+NASM_BIN        := ports/nasm/nasm
+NASM_EMBED      := $(BUILD_DIR)/obj/userland/nasm.bin.o
 # VOXEL (MIT): software graphics stack + classic desktop. Built from the
 # vendored source with the host compiler against the NEWOS sysroot.
 VOXEL_DIR       := ports/voxel
@@ -467,7 +485,7 @@ OBJS            := $(OBJS_C) $(OBJS_ASM) $(HELLO_EMBED) $(INIT_EMBED) \
                    $(SAMPLE_NEW_EMBED) $(NSH_RC_EMBED) \
                    $(NANO_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
                    $(TCC_EMBED) $(VOXEL_EMBED) $(Q2_EMBED) $(Q2_PAK_EMBED) $(SDK_PKG_EMBED) $(MINI_Z3_EMBED) \
-                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
+                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
 
 
 INCLUDE         := -Iinclude -I. -Ilib/kernel -Iarch/$(ARCH)/include \
@@ -678,6 +696,48 @@ $(GIT_EMBED): $(GIT_BIN)
 	$(Q)cp $< $(BUILD_DIR)/git.elf
 	$(E) "  EMB git ($(notdir $(GIT_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/git.bin.o git.elf
+
+# Upstream Lua: static Linux/musl ET_EXEC embedded as /bin/lua.
+$(LUA_EMBED): $(LUA_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/lua.elf
+	$(E) "  EMB lua ($(notdir $(LUA_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/lua.bin.o lua.elf
+
+# Upstream SQLite3 shell: static Linux/musl ET_EXEC embedded as /bin/sqlite3.
+$(SQLITE3_EMBED): $(SQLITE3_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/sqlite3.elf
+	$(E) "  EMB sqlite3 ($(notdir $(SQLITE3_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/sqlite3.bin.o sqlite3.elf
+
+# Upstream QuickJS qjs: static Linux/musl ET_EXEC embedded as /bin/qjs.
+$(QJS_EMBED): $(QJS_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/qjs.elf
+	$(E) "  EMB qjs ($(notdir $(QJS_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/qjs.bin.o qjs.elf
+
+# Upstream dos2unix: static Linux/musl ET_EXEC embedded as /bin/dos2unix.
+$(DOS2UNIX_EMBED): $(DOS2UNIX_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/dos2unix.elf
+	$(E) "  EMB dos2unix ($(notdir $(DOS2UNIX_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/dos2unix.bin.o dos2unix.elf
+
+# Upstream nyancat: static Linux/musl ET_EXEC embedded as /bin/nyancat.
+$(NYANCAT_EMBED): $(NYANCAT_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/nyancat.elf
+	$(E) "  EMB nyancat ($(notdir $(NYANCAT_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/nyancat.bin.o nyancat.elf
+
+# Upstream NASM: static Linux/musl ET_EXEC embedded as /bin/nasm.
+$(NASM_EMBED): $(NASM_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/nasm.elf
+	$(E) "  EMB nasm ($(notdir $(NASM_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/nasm.bin.o nasm.elf
 
 # VOXEL is NEWOS-native source (no libc dependency of its own): compile it
 # against the sysroot and expose the demo as /bin/voxel.
@@ -1192,6 +1252,36 @@ fastfetch-port:
 git-port:
 	$(E) "Building upstream git (static) for NEWOS ..."
 	$(Q)bash scripts/build-git.sh $(GIT_BIN)
+
+.PHONY: lua-port
+lua-port:
+	$(E) "Building upstream lua (static) for NEWOS ..."
+	$(Q)bash scripts/build-lua.sh $(LUA_BIN)
+
+.PHONY: sqlite3-port
+sqlite3-port:
+	$(E) "Building upstream sqlite3 (static) for NEWOS ..."
+	$(Q)bash scripts/build-sqlite3.sh $(SQLITE3_BIN)
+
+.PHONY: qjs-port
+qjs-port:
+	$(E) "Building upstream quickjs (static) for NEWOS ..."
+	$(Q)bash scripts/build-quickjs.sh $(QJS_BIN)
+
+.PHONY: dos2unix-port
+dos2unix-port:
+	$(E) "Building upstream dos2unix (static) for NEWOS ..."
+	$(Q)bash scripts/build-dos2unix.sh $(DOS2UNIX_BIN)
+
+.PHONY: nyancat-port
+nyancat-port:
+	$(E) "Building upstream nyancat (static) for NEWOS ..."
+	$(Q)bash scripts/build-nyancat.sh $(NYANCAT_BIN)
+
+.PHONY: nasm-port
+nasm-port:
+	$(E) "Building upstream nasm (static) for NEWOS ..."
+	$(Q)bash scripts/build-nasm.sh $(NASM_BIN)
 
 # repo: regenerate the full Debian-like repository (all built .new packages)
 # from the build outputs. The result in repo/ can be served by any static

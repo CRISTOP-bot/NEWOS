@@ -76,6 +76,12 @@ starting point, not a fully working VCS on NEWOS today. See
 | GNU nano | Ported: `/bin/nano` 8.4 (GPL-3.0+), static ncursesw, kernel select/fsync/chmod support, fbcon colors and `/usr/etc/nanorc` syntax highlighting | Spell checker and external filters stay out until fork/exec exists |
 | fastfetch | Ported: `/bin/fastfetch` (upstream v2.72, MIT), static musl ET_EXEC through the Linux `syscall` entry, NEWOS ASCII logo; /proc and /sys modules report real data | Modules needing fork/exec, DRM/sockets or hwmon stay inactive; see `ports/fastfetch/README.md` |
 | git | Ported: `/bin/git` 2.49.0 (GPL-2.0-only), static musl ET_EXEC through the Linux `syscall` entry, monolithic build (no curl/OpenSSL/gettext/perl/python) | No fork/exec and no IP stack/socket ABI mean most porcelain and all network transports do not work; local in-process plumbing only, experimental. See `ports/git/README.md` |
+| lua | Ported: `/bin/lua` 5.4.7 (MIT), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec (`os.execute`/popen unavailable). See `ports/lua/README.md` |
+| sqlite3 | Ported: `/bin/sqlite3` 3.49.2 (public domain), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec (`.shell` unavailable); VFS-backed DB files only as persistence allows. See `ports/sqlite3/README.md` |
+| quickjs | Ported: `/bin/qjs` (QuickJS 2024-01-13, MIT), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec and no sockets. See `ports/quickjs/README.md` |
+| dos2unix | Ported: `/bin/dos2unix` 7.5.2 (BSD-2-Clause), static musl ET_EXEC through the Linux `syscall` entry | Local file conversion only. See `ports/dos2unix/README.md` |
+| nyancat | Ported: `/bin/nyancat` (NCSA), static musl ET_EXEC through the Linux `syscall` entry | Terminal animation; depends on console/TTY behavior. See `ports/nyancat/README.md` |
+| nasm | Ported: `/bin/nasm` 2.16.03 (BSD-2-Clause), static musl ET_EXEC through the Linux `syscall` entry | Single-process assembler; output to VFS files. See `ports/nasm/README.md` |
 | AHCI and ext4 | NEWOS has AHCI and ext4 source trees, but storage is not a complete persistent user-facing system | Finish block-device/VFS integration and persistence before relying on disk-backed toolchains |
 | e1000, RTL8139, VirtIO and lwIP | NEWOS has a PCnet driver and loopback self-test, but no IP stack or socket ABI | Port concepts and tests selectively; implement the network stack before promising BoredOS-compatible networking |
 
