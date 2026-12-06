@@ -48,6 +48,22 @@ substantial OS support (reliable `fork`/`exec`, large address spaces, signals,
 a hosted libc), while TCC already compiles and runs code on the machine. See
 `ports/tcc/README.md`.
 
+### Git
+
+`/bin/git` is a genuine upstream Git (2.49.0, GPL-2.0-only) port: a static
+musl `ET_EXEC` monolithic binary built from the upstream source with
+networking and scripting optional deps disabled (`NO_CURL`, `NO_OPENSSL`,
+`NO_GETTEXT`, `NO_PERL`, `NO_PYTHON`, `NO_TCLTK`), running through the Linux
+`syscall` entry like `/bin/busybox`. The binary is checked in at `ports/git/git`
+with its build recipe in `scripts/build-git.sh`.
+
+Limits are structural: NEWOS has no `fork`/`execve` and no IP network stack /
+socket ABI, so porcelain that shells out (pager, editor, hooks, helpers) and
+all network transports (clone/fetch/push over https/ssh/git://) do not work.
+The port is **experimental and local-only** — useful as a syscall-coverage
+starting point, not a fully working VCS on NEWOS today. See
+`ports/git/README.md`.
+
 ## BoredOS port inventory
 
 | BoredOS component | NEWOS status | Next useful action |
@@ -59,6 +75,7 @@ a hosted libc), while TCC already compiles and runs code on the machine. See
 | TCC | Ported: `/bin/tcc` 0.9.27 (LGPL-2.1), `-c` + in-process `-run` | SDK package (headers/crt0/libc.a) for full links; keep license/source with `ports/tcc` |
 | GNU nano | Ported: `/bin/nano` 8.4 (GPL-3.0+), static ncursesw, kernel select/fsync/chmod support, fbcon colors and `/usr/etc/nanorc` syntax highlighting | Spell checker and external filters stay out until fork/exec exists |
 | fastfetch | Ported: `/bin/fastfetch` (upstream v2.72, MIT), static musl ET_EXEC through the Linux `syscall` entry, NEWOS ASCII logo; /proc and /sys modules report real data | Modules needing fork/exec, DRM/sockets or hwmon stay inactive; see `ports/fastfetch/README.md` |
+| git | Ported: `/bin/git` 2.49.0 (GPL-2.0-only), static musl ET_EXEC through the Linux `syscall` entry, monolithic build (no curl/OpenSSL/gettext/perl/python) | No fork/exec and no IP stack/socket ABI mean most porcelain and all network transports do not work; local in-process plumbing only, experimental. See `ports/git/README.md` |
 | AHCI and ext4 | NEWOS has AHCI and ext4 source trees, but storage is not a complete persistent user-facing system | Finish block-device/VFS integration and persistence before relying on disk-backed toolchains |
 | e1000, RTL8139, VirtIO and lwIP | NEWOS has a PCnet driver and loopback self-test, but no IP stack or socket ABI | Port concepts and tests selectively; implement the network stack before promising BoredOS-compatible networking |
 

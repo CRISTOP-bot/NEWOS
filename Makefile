@@ -124,7 +124,7 @@ CORE_SRCS       := core/core_panic.c core/core_printk.c process/elf_loader.c \
                     core/core_cmdline.c core/core_init.c \
                     core/core_selftest.c core/core_oops.c \
                     core/core_console.c core/core_time.c \
-                    process/proc_process.c syscall/syscall_dispatch.c \
+                    process/proc_process.c process/proc_signal.c syscall/syscall_dispatch.c \
                     syscall/syscall_posix.c \
                     process/proc_thread.c process/sched.c \
                     sys/wait_queue.c sys/work_queue.c sys/pty.c sys/tty.c
@@ -288,6 +288,10 @@ TCC_EMBED       := $(BUILD_DIR)/obj/userland/tcc.bin.o
 # same compatibility path as busybox/nano/tcc. See scripts/build-fastfetch.sh.
 FASTFETCH_BIN   := ports/fastfetch/fastfetch
 FASTFETCH_EMBED := $(BUILD_DIR)/obj/userland/fastfetch.bin.o
+# Upstream git (GPL-2.0) built as a static Linux/musl ET_EXEC through the
+# same compatibility path as busybox/nano/tcc. See scripts/build-git.sh.
+GIT_BIN         := ports/git/git
+GIT_EMBED       := $(BUILD_DIR)/obj/userland/git.bin.o
 # VOXEL (MIT): software graphics stack + classic desktop. Built from the
 # vendored source with the host compiler against the NEWOS sysroot.
 VOXEL_DIR       := ports/voxel
@@ -459,11 +463,12 @@ OBJS_C          := $(patsubst %.c,$(BUILD_DIR)/obj/%.o,$(KERNEL_SRCS_C) $(ARCH_S
 OBJS_ASM        := $(patsubst %.S,$(BUILD_DIR)/obj/%.o,$(ARCH_SRCS_ASM))
 OBJS            := $(OBJS_C) $(OBJS_ASM) $(HELLO_EMBED) $(INIT_EMBED) \
                    $(PROG_EMBEDS) $(RC_EMBEDS) $(ORCF_EMBED) \
+                   $(BUILD_DIR)/obj/userland/glibchello.bin.o \
                    $(SPLASH_EMBED) $(PPM_EMBED) $(WALLPAPER_EMBED) \
                    $(SAMPLE_NEW_EMBED) $(NSH_RC_EMBED) \
                    $(NANO_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
                    $(TCC_EMBED) $(VOXEL_EMBED) $(Q2_EMBED) $(Q2_PAK_EMBED) $(SDK_PKG_EMBED) $(MINI_Z3_EMBED) \
-                   $(FASTFETCH_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
+                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
 
 
 INCLUDE         := -Iinclude -I. -Ilib/kernel -Iarch/$(ARCH)/include \
@@ -667,6 +672,13 @@ $(FASTFETCH_EMBED): $(FASTFETCH_BIN)
 	$(Q)cp $< $(BUILD_DIR)/fastfetch.elf
 	$(E) "  EMB fastfetch ($(notdir $(FASTFETCH_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/fastfetch.bin.o fastfetch.elf
+
+# Upstream git: static Linux/musl ET_EXEC embedded as /bin/git.
+$(GIT_EMBED): $(GIT_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/git.elf
+	$(E) "  EMB git ($(notdir $(GIT_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/git.bin.o git.elf
 
 # VOXEL is NEWOS-native source (no libc dependency of its own): compile it
 # against the sysroot and expose the demo as /bin/voxel.
@@ -1173,6 +1185,14 @@ check-newpkg: $(NEWPKG_SAMPLE_NEW) | dirs
 fastfetch-port:
 	$(E) "Building upstream fastfetch (static) for NEWOS ..."
 	$(Q)bash scripts/build-fastfetch.sh $(FASTFETCH_BIN)
+
+# git-port: rebuild the checked-in upstream git binary for NEWOS
+# (static Linux ET_EXEC, runs through the Linux SYSCALL compatibility path).
+# The binary is committed so a normal image build stays offline.
+.PHONY: git-port
+git-port:
+	$(E) "Building upstream git (static) for NEWOS ..."
+	$(Q)bash scripts/build-git.sh $(GIT_BIN)
 
 # repo: regenerate the full Debian-like repository (all built .new packages)
 # from the build outputs. The result in repo/ can be served by any static
