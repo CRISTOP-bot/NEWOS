@@ -463,7 +463,6 @@ OBJS_C          := $(patsubst %.c,$(BUILD_DIR)/obj/%.o,$(KERNEL_SRCS_C) $(ARCH_S
 OBJS_ASM        := $(patsubst %.S,$(BUILD_DIR)/obj/%.o,$(ARCH_SRCS_ASM))
 OBJS            := $(OBJS_C) $(OBJS_ASM) $(HELLO_EMBED) $(INIT_EMBED) \
                    $(PROG_EMBEDS) $(RC_EMBEDS) $(ORCF_EMBED) \
-                   $(BUILD_DIR)/obj/userland/glibchello.bin.o \
                    $(SPLASH_EMBED) $(PPM_EMBED) $(WALLPAPER_EMBED) \
                    $(SAMPLE_NEW_EMBED) $(NSH_RC_EMBED) \
                    $(NANO_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
