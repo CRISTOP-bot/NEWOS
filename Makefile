@@ -331,6 +331,9 @@ LZ4_EMBED       := $(BUILD_DIR)/obj/userland/lz4.bin.o
 # Upstream mawk (GPL-2.0) static musl ET_EXEC.
 MAWK_BIN        := ports/mawk/mawk
 MAWK_EMBED      := $(BUILD_DIR)/obj/userland/mawk.bin.o
+# Upstream zstd (BSD/GPLv2) static musl ET_EXEC.
+ZSTD_BIN        := ports/zstd/zstd
+ZSTD_EMBED      := $(BUILD_DIR)/obj/userland/zstd.bin.o
 # VOXEL (MIT): software graphics stack + classic desktop. Built from the
 # vendored source with the host compiler against the NEWOS sysroot.
 VOXEL_DIR       := ports/voxel
@@ -506,7 +509,7 @@ OBJS            := $(OBJS_C) $(OBJS_ASM) $(HELLO_EMBED) $(INIT_EMBED) \
                    $(SAMPLE_NEW_EMBED) $(NSH_RC_EMBED) \
                    $(NANO_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
                    $(TCC_EMBED) $(VOXEL_EMBED) $(Q2_EMBED) $(Q2_PAK_EMBED) $(SDK_PKG_EMBED) $(MINI_Z3_EMBED) \
-                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(BZIP2_EMBED) $(MKSH_EMBED) $(SED_EMBED) $(LZ4_EMBED) $(MAWK_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
+                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(BZIP2_EMBED) $(MKSH_EMBED) $(SED_EMBED) $(LZ4_EMBED) $(MAWK_EMBED) $(ZSTD_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
 
 
 INCLUDE         := -Iinclude -I. -Ilib/kernel -Iarch/$(ARCH)/include \
@@ -808,6 +811,13 @@ $(MAWK_EMBED): $(MAWK_BIN)
 	$(Q)cp $< $(BUILD_DIR)/mawk.elf
 	$(E) "  EMB mawk ($(notdir $(MAWK_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/mawk.bin.o mawk.elf
+
+# Upstream zstd: static Linux/musl ET_EXEC embedded as /bin/zstd.
+$(ZSTD_EMBED): $(ZSTD_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/zstd.elf
+	$(E) "  EMB zstd ($(notdir $(ZSTD_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/zstd.bin.o zstd.elf
 
 # VOXEL is NEWOS-native source (no libc dependency of its own): compile it
 # against the sysroot and expose the demo as /bin/voxel.
