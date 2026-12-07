@@ -91,6 +91,8 @@ starting point, not a fully working VCS on NEWOS today. See
 | zstd | Ported: `/bin/zstd` 1.5.7 (BSD/GPLv2), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec. See `ports/zstd/README.md` |
 | xz | Ported: `/bin/xz` 5.4.6 (public domain/permissive), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec. See `ports/xz/README.md` |
 | gzip | Ported: `/bin/gzip` 1.13 (GPL-3.0+), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec. See `ports/gzip/README.md` |
+| less | Ported: `/bin/less` 668 (GPL-3.0+), static musl+ncursesw ET_EXEC through the Linux `syscall` entry | No fork/exec; pager over VFS/TTY. See `ports/less/README.md` |
+| bc | Ported: `/bin/bc` 1.07.1 (GPL-2.0+), static musl ET_EXEC through the Linux `syscall` entry | No fork/exec. See `ports/bc/README.md` |
 | AHCI and ext4 | NEWOS has AHCI and ext4 source trees, but storage is not a complete persistent user-facing system | Finish block-device/VFS integration and persistence before relying on disk-backed toolchains |
 | e1000, RTL8139, VirtIO and lwIP | NEWOS has a PCnet driver and loopback self-test, but no IP stack or socket ABI | Port concepts and tests selectively; implement the network stack before promising full networking |
 
