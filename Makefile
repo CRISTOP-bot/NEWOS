@@ -292,6 +292,9 @@ FASTFETCH_EMBED := $(BUILD_DIR)/obj/userland/fastfetch.bin.o
 # same compatibility path as busybox/nano/tcc. See scripts/build-git.sh.
 GIT_BIN         := ports/git/git
 GIT_EMBED       := $(BUILD_DIR)/obj/userland/git.bin.o
+# Dropbear SSH (MIT) static musl ET_EXEC multi-call binary (dbclient/scp/dropbearkey).
+DROPBEAR_BIN    := ports/dropbear/dropbearmulti
+DROPBEAR_EMBED  := $(BUILD_DIR)/obj/userland/dropbear.bin.o
 # Upstream Lua (MIT) static musl ET_EXEC via Linux SYSCALL entry.
 LUA_BIN         := ports/lua/lua
 LUA_EMBED       := $(BUILD_DIR)/obj/userland/lua.bin.o
@@ -522,7 +525,7 @@ OBJS            := $(OBJS_C) $(OBJS_ASM) $(HELLO_EMBED) $(INIT_EMBED) \
                    $(PROG_EMBEDS) $(RC_EMBEDS) $(ORCF_EMBED) \
                    $(SPLASH_EMBED) $(PPM_EMBED) $(WALLPAPER_EMBED) \
                    $(SAMPLE_NEW_EMBED) $(NSH_RC_EMBED) \
-                   $(NANO_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
+                   $(NANO_EMBED) $(DROPBEAR_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
                    $(TCC_EMBED) $(VOXEL_EMBED) $(Q2_EMBED) $(Q2_PAK_EMBED) $(SDK_PKG_EMBED) $(MINI_Z3_EMBED) \
                    $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(BZIP2_EMBED) $(MKSH_EMBED) $(SED_EMBED) $(LZ4_EMBED) $(MAWK_EMBED) $(ZSTD_EMBED) $(XZ_EMBED) $(GZIP_EMBED) $(LESS_EMBED) $(BC_EMBED) $(DIFF_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
 
@@ -715,6 +718,12 @@ $(NANO_EMBED): $(NANO_BIN)
 	$(Q)cp $< $(BUILD_DIR)/nano.elf
 	$(E) "  EMB nano ($(notdir $(NANO_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/nano.bin.o nano.elf
+
+$(DROPBEAR_EMBED): $(DROPBEAR_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/dropbear.elf
+	$(E) "  EMB dropbear ($(notdir $(DROPBEAR_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/dropbear.bin.o dropbear.elf
 
 $(TCC_EMBED): $(TCC_BIN)
 	$(Q)mkdir -p $(dir $@)
