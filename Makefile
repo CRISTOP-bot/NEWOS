@@ -337,6 +337,15 @@ ZSTD_EMBED      := $(BUILD_DIR)/obj/userland/zstd.bin.o
 # Upstream xz (public domain/permissive) static musl ET_EXEC.
 XZ_BIN          := ports/xz/xz
 XZ_EMBED        := $(BUILD_DIR)/obj/userland/xz.bin.o
+# Upstream gzip (GPL-3.0+) static musl ET_EXEC.
+GZIP_BIN        := ports/gzip/gzip
+GZIP_EMBED      := $(BUILD_DIR)/obj/userland/gzip.bin.o
+# Upstream less (GPL-3.0+) static musl+ncurses ET_EXEC.
+LESS_BIN        := ports/less/less
+LESS_EMBED      := $(BUILD_DIR)/obj/userland/less.bin.o
+# Upstream bc (GPL-2.0+) static musl ET_EXEC.
+BC_BIN          := ports/bc/bc
+BC_EMBED        := $(BUILD_DIR)/obj/userland/bc.bin.o
 # VOXEL (MIT): software graphics stack + classic desktop. Built from the
 # vendored source with the host compiler against the NEWOS sysroot.
 VOXEL_DIR       := ports/voxel
@@ -512,7 +521,7 @@ OBJS            := $(OBJS_C) $(OBJS_ASM) $(HELLO_EMBED) $(INIT_EMBED) \
                    $(SAMPLE_NEW_EMBED) $(NSH_RC_EMBED) \
                    $(NANO_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
                    $(TCC_EMBED) $(VOXEL_EMBED) $(Q2_EMBED) $(Q2_PAK_EMBED) $(SDK_PKG_EMBED) $(MINI_Z3_EMBED) \
-                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(BZIP2_EMBED) $(MKSH_EMBED) $(SED_EMBED) $(LZ4_EMBED) $(MAWK_EMBED) $(ZSTD_EMBED) $(XZ_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
+                   $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(BZIP2_EMBED) $(MKSH_EMBED) $(SED_EMBED) $(LZ4_EMBED) $(MAWK_EMBED) $(ZSTD_EMBED) $(XZ_EMBED) $(GZIP_EMBED) $(LESS_EMBED) $(BC_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
 
 
 INCLUDE         := -Iinclude -I. -Ilib/kernel -Iarch/$(ARCH)/include \
@@ -828,6 +837,27 @@ $(XZ_EMBED): $(XZ_BIN)
 	$(Q)cp $< $(BUILD_DIR)/xz.elf
 	$(E) "  EMB xz ($(notdir $(XZ_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/xz.bin.o xz.elf
+
+# Upstream gzip: static Linux/musl ET_EXEC embedded as /bin/gzip.
+$(GZIP_EMBED): $(GZIP_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/gzip.elf
+	$(E) "  EMB gzip ($(notdir $(GZIP_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/gzip.bin.o gzip.elf
+
+# Upstream less: static Linux/musl ET_EXEC embedded as /bin/less.
+$(LESS_EMBED): $(LESS_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/less.elf
+	$(E) "  EMB less ($(notdir $(LESS_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/less.bin.o less.elf
+
+# Upstream bc: static Linux/musl ET_EXEC embedded as /bin/bc.
+$(BC_EMBED): $(BC_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/bc.elf
+	$(E) "  EMB bc ($(notdir $(BC_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/bc.bin.o bc.elf
 
 # VOXEL is NEWOS-native source (no libc dependency of its own): compile it
 # against the sysroot and expose the demo as /bin/voxel.
