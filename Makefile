@@ -248,9 +248,9 @@ WALLPAPER_EMBED := $(BUILD_DIR)/obj/userland/wallpaper.bin.o
 # Most coreutils come from /bin/busybox (nsh falls back to `busybox <applet>`
 # when no native /bin/<name> exists). touch/rm stay native: OpenRC's init
 # scripts use them, and BusyBox's touch needs utimensat which NEWOS lacks.
-PROG_NAMES      := touch rm img vid newpkg frotz \
+PROG_NAMES      := touch rm cp img vid newpkg frotz \
                     ping wget curl ifconfig nslookup wifi beep \
-                    root sudo newinstall sysrestore
+                    root sudo hostname newinstall sysrestore
 PROG_OBJS       := $(patsubst %,$(BUILD_DIR)/userland/%.o,$(PROG_NAMES))
 PROG_BINS       := $(patsubst %,$(BUILD_DIR)/userland/%.elf,$(PROG_NAMES))
 PROG_EMBEDS     := $(patsubst %,$(BUILD_DIR)/obj/userland/%.bin.o,$(PROG_NAMES))
