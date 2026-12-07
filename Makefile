@@ -1697,9 +1697,10 @@ qemu-test: $(KERNEL_BIN)
 	    if $(QEMU) -audiodev help 2>/dev/null | grep -qw $$cand; then adrv=$$cand; break; fi; \
 	  done; \
 	  wava=$$(mktemp /tmp/newos-hda-XXXXXX.wav); \
-	  astr=""; \
 	  if [ "$$adrv" != "none" ]; then \
 	    astr="-audiodev driver=$$adrv,id=aud0,path=$$wava,out.frequency=48000,out.channels=2,out.format=s16"; \
+	  else \
+	    astr="-audiodev none,id=aud0"; \
 	  fi; \
 	  $(QEMU) -kernel $(KERNEL_BIN) -serial stdio -no-reboot -m 256M \
 	  -display none -device isa-debug-exit,iobase=0xf4 \

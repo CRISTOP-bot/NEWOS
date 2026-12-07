@@ -30,12 +30,17 @@ for cand in file wav; do
         break
     fi
 done
-adrvargs=""
+# Always provide an audiodev named aud0 so the hda-duplex device can
+# attach (and the in-kernel DMA/LPIB selftest can run) even when no
+# WAV recorder backend exists. Host-side WAV validation runs only when
+# a real recorder backend is used.
 if [ "$adrv" != "none" ]; then
     # The recorder's property is spelled `path` (upstream audiodev
     # naming), not `out.filename`, and the recorder ignores the codec
     # side's requested rate: pin 48 kHz / stereo / S16 explicitly.
     adrvargs="-audiodev driver=$adrv,id=aud0,path=$wav,out.frequency=48000,out.channels=2,out.format=s16"
+else
+    adrvargs="-audiodev none,id=aud0"
 fi
 
 set +e
@@ -69,8 +74,8 @@ if [ "$rc" -ne 1 ]; then
     exit 1
 fi
 
-if ! grep -qE "[0-9]+ tests, 0 failures" "$log"; then
-    echo "FAIL: self-test summary does not show zero failures." >&2
+if ! grep -qF "=== SELFTESTS: all phases 0 failures ===" "$log"; then
+    echo "FAIL: final self-test summary not found (all phases 0 failures)." >&2
     exit 1
 fi
 
