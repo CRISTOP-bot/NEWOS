@@ -625,7 +625,7 @@ $(BUILD_DIR)/userland/%.elf: $(BUILD_DIR)/userland/%.o \
 # One explicit compile rule per tool (a pattern with two stems is not
 # expressible: the source lives at user/programs/<name>/<name>_main.c).
 define PROG_COMPILE_RULE
-$(BUILD_DIR)/userland/$(1).o: user/programs/$(1)/$(1)_main.c user/lib/nshlib.h
+$(BUILD_DIR)/userland/$(1).o: user/programs/$(1)/$(1)_main.c user/lib/nshlib.h VERSION
 	$(Q)mkdir -p $$(dir $$@)
 	$(E) "  UCC $$<"
 	$(Q)$$(CC) $$(USER_CFLAGS) -o $$@ $$<
@@ -638,14 +638,14 @@ $(foreach p,$(PROG_NAMES),$(eval $(call PROG_COMPILE_RULE,$(p))))
 # C files use underscores, so the source name is the substituted stem.
 
 $(RC_LIBRC): $(RC_DIR)/librc/librc.c $(RC_DIR)/librc/librc.h \
-    user/lib/nshlib.h
+    user/lib/nshlib.h VERSION
 	$(Q)mkdir -p $(dir $@)
 	$(E) "  UCC $< (librc)"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 define RC_COMPILE_RULE
 $(BUILD_DIR)/userland/$(1).o: $(RC_DIR)/$(1)/$(subst -,_,$(1))_main.c \
-    $(RC_DIR)/librc/librc.h user/lib/nshlib.h
+    $(RC_DIR)/librc/librc.h user/lib/nshlib.h VERSION
 	$(Q)mkdir -p $$(dir $$@)
 	$(E) "  UCC $$< (/sbin)"
 	$(Q)$$(CC) $$(USER_CFLAGS) -o $$@ $$<
@@ -1496,12 +1496,12 @@ brand:
 	$(Q)cp brand/newos-1024.png web/assets/newos-1024.png
 	$(E) "Regenerated brand/ and refreshed web/assets"
 
-$(BUILD_DIR)/obj/%.o: %.c | dirs
+$(BUILD_DIR)/obj/%.o: %.c VERSION | dirs
 	$(Q)mkdir -p $(dir $@)
 	$(E) "  CC  $<"
 	$(Q)$(CC) $(CFLAGS) $(INCLUDE) -o $@ $<
 
-$(BUILD_DIR)/obj/%.o: %.S | dirs
+$(BUILD_DIR)/obj/%.o: %.S VERSION | dirs
 	$(Q)mkdir -p $(dir $@)
 	$(E) "  AS  $<"
 	$(Q)$(NASM) $(ASFLAGS) -o $@ $<
