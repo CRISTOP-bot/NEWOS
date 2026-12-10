@@ -4,7 +4,7 @@
 
 <h1 align="center">NEWOS</h1>
 <p align="center"><strong>Un sistema operativo independiente, construido desde cero.</strong></p>
-<p align="center">x86_64 · 0.3.0-gui · Licencia MIT</p>
+<p align="center">x86_64 · 0.4.0-gui · Licencia MIT</p>
 
 <p align="center">
   <a href="https://cristop-bot.github.io/NEWOS/"><strong>Visitar el sitio de NEWOS ↗</strong></a>

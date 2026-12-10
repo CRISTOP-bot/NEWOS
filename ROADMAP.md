@@ -7,7 +7,7 @@ and every milestone must keep `BUILD=PASS`, `BOOT=PASS`, `QEMU=PASS`
 
 ## Where we are
 
-- **Version:** `0.3.0-gui` (+ an `Unreleased` stack in `CHANGELOG.md`).
+- **Version:** `0.4.0-gui` (+ an `Unreleased` stack in `CHANGELOG.md`).
 - **Works today:** triple boot (PVH / Multiboot2 / Limine BIOS+UEFI),
   PMM bitmap+buddy, VMM, VFS (tmpfs/devfs/initramfs plus read-only
   procfs/sysfs), a Linux-numbered syscall ABI with NEWOS extensions,

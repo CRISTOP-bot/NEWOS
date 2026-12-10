@@ -3,6 +3,44 @@
 All notable changes to NEWOS are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0-gui] - 2026-12-09
+
+### Added
+- **Dropbear SSH 2024.86**: `/bin/dbclient`, `/bin/ssh`, `/bin/scp` y
+  `/bin/dropbearkey` (multi-call `dropbearmulti`, musl estático ET_EXEC).
+  Requiere la capa de compatibilidad de syscalls socket de Linux en el kernel.
+- **Dependencias reutilizables para ports**: `scripts/build-zlib.sh`,
+  `scripts/build-ncurses.sh` y `scripts/build-dropbear.sh` (musl x86_64,
+  libs/bins estáticos).
+- Comando nativo `cp` y binario `hostname` instalado en initramfs.
+- **Señales y compat POSIX (WIP/experimental)**: scaffolding de entrega de
+  señales (`proc_signal.c/.h`) y nums de syscalls socket en el ABI.
+- `docs/releases/0.4.0-gui.md`: anuncio y comparación `0.3.0-gui → 0.4.0-gui`.
+
+### Changed
+- `/usr/etc/nanorc` mejorado: defaults de consola (indicador, smarthome,
+  softwrap, tabsize 4, afterends, mouse off) y resaltado para Python y
+  diff/patch además de C/shell/Makefile/nanorc.
+- Los WIP de `NEWOS-kernel`, `NEWOS-ports` y el root quedan versionados y
+  pusheados como commits de respaldo (señales, glibc, ed, zlib, artefactos).
+- Servicios OpenRC de arranque simplificados para el intérprete de `nsh`.
+
+### Fixed
+- Arranque limpio: `nsh.rc` ya no instala `/tmp/gnu-coreutils.new` inexistente;
+  servicios `hostname`/`local` sin `if/fi` (applet not found); `wifi` no intenta
+  conexión durante el boot; `hostname` dejó de fallar con exit 127.
+- **Kernel**: `SYS_LSEEK` ya no hace deref de `inode` NULL en `SEEK_END`
+  (page fault / panic al ejecutar `dmesg | tail -2`).
+- **Kernel**: `stat/newfstatat` devuelve `-ENOENT`/`-EFAULT` en vez de `-EPERM`
+  para rutas inexistentes, arreglando `mv` y otras herramientas busybox.
+- `qemu-test`: fallback `-audiodev none` cuando no hay backend WAV y
+  verificación del marcador final de selftests.
+
+### Verified
+- `BUILD=PASS` (host + cross), `BOOT=PASS` (serial hasta prompt nsh/OpenRC),
+  `QEMU=PASS` (17/17 phase-1+2, 0 failures, `SELFTESTS: all phases 0 failures`).
+- Smoke de ~99 comandos en QEMU sin crashes; `dbclient` imprime su banner real.
+
 ## [Unreleased]
 
 ### Added
