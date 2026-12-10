@@ -42,7 +42,7 @@ make check-web               # website links/assets check (CI runs it)
 ```
 
 Automated test mode (what `make qemu-test` runs; `run_qemu_test.sh` uses a
-`-m 128M` variant of the same invocation):
+`-m 256M` variant of the same invocation):
 
 ```sh
 qemu-system-x86_64 -kernel build/images/newos-x86_64.elf \

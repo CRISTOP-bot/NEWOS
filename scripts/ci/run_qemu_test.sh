@@ -43,12 +43,16 @@ else
     adrvargs="-audiodev none,id=aud0"
 fi
 
+# 256M to match `make qemu-test`: the embedded rootfs (ports, DOOM/Quake2
+# data, SDK) plus the 80 MiB static heap arena exhaust a 128M frame pool
+# before the phase-2 tests run (proc-life/hda OOM), which is a harness
+# sizing issue, not a kernel fault.
 set +e
 timeout "$TIMEOUT" qemu-system-x86_64 \
     -kernel "$KERNEL" \
     -serial stdio \
     -no-reboot \
-    -m 128M \
+    -m 256M \
     -display none \
     -device isa-debug-exit,iobase=0xf4 \
     -netdev user,id=net0 -device pcnet,netdev=net0 \
