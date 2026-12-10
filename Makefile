@@ -249,7 +249,7 @@ WALLPAPER_EMBED := $(BUILD_DIR)/obj/userland/wallpaper.bin.o
 # when no native /bin/<name> exists). touch/rm stay native: OpenRC's init
 # scripts use them, and BusyBox's touch needs utimensat which NEWOS lacks.
 PROG_NAMES      := touch rm cp img vid newpkg frotz \
-                    ping wget curl ifconfig nslookup wifi beep \
+                    ping wget curl ifconfig nslookup dns wifi beep \
                     root sudo hostname newinstall sysrestore
 PROG_OBJS       := $(patsubst %,$(BUILD_DIR)/userland/%.o,$(PROG_NAMES))
 PROG_BINS       := $(patsubst %,$(BUILD_DIR)/userland/%.elf,$(PROG_NAMES))
@@ -544,7 +544,7 @@ USER_CFLAGS     := -c -O2 -ffreestanding -nostdlib -fno-pic -fno-pie \
                    -fno-exceptions -mgeneral-regs-only -Wall -Wextra -Werror \
                    -DNEWOS_VERSION='"$(NEWOS_VERSION)"' \
                    -DNEWOS_VERSION_ID='"$(NEWOS_VERSION_ID)"' \
-                   -Ilibc/include -Iuserland/user
+                   -Ilibc/include -Iuserland/user -Iinclude
 
 $(HELLO_OBJ): $(HELLO_DIR)/hello_main.c
 	$(Q)mkdir -p $(dir $@)
@@ -890,7 +890,7 @@ $(VOXEL_EMBED): $(VOXEL_BIN)
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/voxel.bin.o voxel.elf
 
 # Quake 2 port: build via its own Makefile, then embed the ELF.
-$(Q2_BIN): ports/quake2-newos/Makefile.newos $(shell find ports/quake2-newos -name '*.c' -o -name '*.h' -o -name '*.ld')
+$(Q2_BIN): $(SDK_HEADERS) ports/quake2-newos/Makefile.newos $(shell find ports/quake2-newos -name '*.c' -o -name '*.h' -o -name '*.ld')
 	$(E) "  Q2   quake2"
 	$(Q)$(MAKE) -C ports/quake2-newos -f Makefile.newos ROOT=$(CURDIR) CC=$(CC)
 	$(Q)cp ports/quake2-newos/build/quake2.elf $@
