@@ -18,7 +18,7 @@
 # no other compositor is built or shipped.
 # Host packages listed in docs/build.md remain prerequisites.
 #
-# Options: V=0 (short log), V=1 (full commands, default),
+# Options: V=0 (short log, default), V=1 (full commands),
 #   ARCH=x86_64, CROSS_PREFIX=x86_64-elf-, CONFIG=path/to/config
 
 # ---------------------------------------------------------------------------
@@ -66,10 +66,11 @@ QEMU            := qemu-system-x86_64
 QEMU_DISPLAY    ?= -display gtk,grab-on-hover=on,show-cursor=off
 
 # ---------------------------------------------------------------------------
-# Verbosity: V=1 (default) prints every command in full; V=0 prints only
-# short one-line tags ("  CC  file.c"). Usage: make all / make all V=0.
+# Verbosity (Linux-kernel style): V=0 (default) prints short one-line tags
+# ("  CC      drivers/foo.c"); V=1 prints every command in full.
+# Usage: make fast / make fast V=1.
 # ---------------------------------------------------------------------------
-V ?= 1
+V ?= 0
 # ANSI colors (Linux-kernel-style pretty output).
 COLOR_RESET  := \033[0m
 COLOR_GREEN  := \033[1;32m
@@ -484,7 +485,7 @@ $(SDK_PKG): $(SDK_HEADERS) $(SDK_LIBC) $(SDK_LIBNSH) $(SDK_CRT0) $(SDK_LD) \
 
 $(SDK_PKG_EMBED): $(SDK_PKG)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  EMB newos-sdk.new"
+	$(E) "  GEN     newos-sdk.new"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/newos_sdk.bin.o newos-sdk.new
 
 # The binary is an opaque ET_EXEC blob (not linked into the kernel); only the
@@ -493,7 +494,7 @@ $(SDK_PKG_EMBED): $(SDK_PKG)
 $(BUSYBOX_EMBED): $(BUSYBOX_BIN) | dirs
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $(BUSYBOX_BIN) $(BUILD_DIR)/busybox.elf
-	$(E) "  EMB busybox ($(notdir $(BUSYBOX_BIN)))"
+	$(E) "  GEN     busybox ($(notdir $(BUSYBOX_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/busybox.bin.o busybox.elf
 
 gnu: | dirs ports-assets
@@ -548,12 +549,12 @@ USER_CFLAGS     := -c -O2 -ffreestanding -nostdlib -fno-pic -fno-pie \
 
 $(HELLO_OBJ): $(HELLO_DIR)/hello_main.c
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $<"
+	$(E) "  CC      $<"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 $(HELLO_BIN): $(HELLO_OBJ) $(HELLO_DIR)/linker.ld
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  ULD $@"
+	$(E) "  LD      $@"
 	$(Q)$(LD) -n -static -nostdlib -T $(HELLO_DIR)/linker.ld -o $@ $(HELLO_OBJ)
 
 # Embed hello.elf as an opaque blob. The linker derives the exported symbols
@@ -562,17 +563,17 @@ $(HELLO_BIN): $(HELLO_OBJ) $(HELLO_DIR)/linker.ld
 $(HELLO_EMBED): $(HELLO_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $(HELLO_BIN) $(BUILD_DIR)/hello.elf
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/hello.bin.o hello.elf
 
 $(INIT_OBJ): $(INIT_DIR)/shell_main.c user/lib/nshlib.h
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $<"
+	$(E) "  CC      $<"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 $(INIT_BIN): $(INIT_OBJ) $(INIT_DIR)/linker.ld $(NSHLIB_OBJ) $(START_OBJ)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  ULD $@"
+	$(E) "  LD      $@"
 	$(Q)$(LD) -n -static -nostdlib -T $(INIT_DIR)/linker.ld -o $@ \
 	  $(INIT_OBJ) $(NSHLIB_OBJ) $(START_OBJ)
 
@@ -580,7 +581,7 @@ $(INIT_BIN): $(INIT_OBJ) $(INIT_DIR)/linker.ld $(NSHLIB_OBJ) $(START_OBJ)
 $(INIT_EMBED): $(INIT_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $(INIT_BIN) $(BUILD_DIR)/init.elf
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/init.bin.o init.elf
 
 # --- /bin toolbox ------------------------------------------------------
@@ -592,7 +593,7 @@ $(INIT_EMBED): $(INIT_BIN)
 define NSHLIB_RULE
 $(BUILD_DIR)/userland/$(notdir $(1:.c=.o)): $(1) user/lib/nshlib.h
 	$$(Q)mkdir -p $$(dir $$@)
-	$$(E) "  UCC $$<"
+	$$(E) "  CC      $$<"
 	$$(Q)$$(CC) $$(USER_CFLAGS) -o $$@ $$<
 endef
 $(foreach f,$(NSHLIB_SRC),$(eval $(call NSHLIB_RULE,$(f))))
@@ -609,7 +610,7 @@ endif
 
 $(START_OBJ): $(START_SRC)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UAS $<"
+	$(E) "  AS      $<"
 ifeq ($(NASM_AVAILABLE),)
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 else
@@ -619,7 +620,7 @@ endif
 $(BUILD_DIR)/userland/%.elf: $(BUILD_DIR)/userland/%.o \
     $(NSHLIB_OBJ) $(START_OBJ) $(APP_LD)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  ULD $@"
+	$(E) "  LD      $@"
 	$(Q)$(LD) -n -static -nostdlib -T $(APP_LD) -o $@ $(filter %.o,$^)
 
 # One explicit compile rule per tool (a pattern with two stems is not
@@ -627,7 +628,7 @@ $(BUILD_DIR)/userland/%.elf: $(BUILD_DIR)/userland/%.o \
 define PROG_COMPILE_RULE
 $(BUILD_DIR)/userland/$(1).o: user/programs/$(1)/$(1)_main.c user/lib/nshlib.h VERSION
 	$(Q)mkdir -p $$(dir $$@)
-	$(E) "  UCC $$<"
+	$(E) "  CC      $$<"
 	$(Q)$$(CC) $$(USER_CFLAGS) -o $$@ $$<
 endef
 $(foreach p,$(PROG_NAMES),$(eval $(call PROG_COMPILE_RULE,$(p))))
@@ -640,14 +641,14 @@ $(foreach p,$(PROG_NAMES),$(eval $(call PROG_COMPILE_RULE,$(p))))
 $(RC_LIBRC): $(RC_DIR)/librc/librc.c $(RC_DIR)/librc/librc.h \
     user/lib/nshlib.h VERSION
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (librc)"
+	$(E) "  CC      $< (librc)"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 define RC_COMPILE_RULE
 $(BUILD_DIR)/userland/$(1).o: $(RC_DIR)/$(1)/$(subst -,_,$(1))_main.c \
     $(RC_DIR)/librc/librc.h user/lib/nshlib.h VERSION
 	$(Q)mkdir -p $$(dir $$@)
-	$(E) "  UCC $$< (/sbin)"
+	$(E) "  CC      $$< (/sbin)"
 	$(Q)$$(CC) $$(USER_CFLAGS) -o $$@ $$<
 endef
 $(foreach r,$(RC_NAMES),$(eval $(call RC_COMPILE_RULE,$(r))))
@@ -655,7 +656,7 @@ $(foreach r,$(RC_NAMES),$(eval $(call RC_COMPILE_RULE,$(r))))
 $(RC_BINS): $(BUILD_DIR)/userland/%.elf: $(BUILD_DIR)/userland/%.o \
     $(RC_LIBRC) $(NSHLIB_OBJ) $(START_OBJ) $(APP_LD)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  ULD $@ +librc"
+	$(E) "  LD      $@ +librc"
 	$(Q)$(LD) -n -static -nostdlib -T $(APP_LD) -o $@ \
 	  $(BUILD_DIR)/userland/$*.o $(RC_LIBRC) $(NSHLIB_OBJ) $(START_OBJ)
 
@@ -668,7 +669,7 @@ $(ORCF): $(RC_ROOTFS_TREE) scripts/pack-openrc.py | dirs
 $(ORCF_EMBED): $(ORCF)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $(ORCF) $(BUILD_DIR)/openrc-rootfs.orcf
-	$(E) "  EMB openrc-rootfs.orcf"
+	$(E) "  GEN     openrc-rootfs.orcf"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/openrc_rootfs_orcf.bin.o openrc-rootfs.orcf
 
 # --- TinyGL glxgears ---------------------------------------------------
@@ -683,30 +684,30 @@ GLXGEARS_CFLAGS := $(filter-out -mgeneral-regs-only,$(USER_CFLAGS)) \
 
 $(BUILD_DIR)/userland/glxgears/%.o: $(GLXGEARS_DIR)/src/%.c
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (glxgears)"
+	$(E) "  CC      $< (glxgears)"
 	$(Q)$(CC) $(GLXGEARS_CFLAGS) -o $@ $<
 
 $(BUILD_DIR)/userland/glxgears/tinygl_%.o: $(TINYGL_DIR)/src/%.c
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (TinyGL)"
+	$(E) "  CC      $< (TinyGL)"
 	$(Q)$(CC) $(GLXGEARS_CFLAGS) -o $@ $<
 
 $(GLXGEARS_MATH_OBJ): libc/src/math.c libc/include/math.h
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (libm)"
+	$(E) "  CC      $< (libm)"
 	$(Q)$(CC) $(GLXGEARS_CFLAGS) -o $@ $<
 
 $(GLXGEARS_BIN): $(GLXGEARS_PORT_OBJS) $(GLXGEARS_TINY_OBJS) \
     $(GLXGEARS_MATH_OBJ) $(NSHLIB_OBJ) $(START_OBJ) $(LIBC_A) $(APP_LD)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  ULD $@ +TinyGL"
+	$(E) "  LD      $@ +TinyGL"
 	$(Q)$(LD) -n -static -nostdlib -T $(APP_LD) -o $@ \
 	  $(filter %.o,$^) $(filter %.a,$^)
 
 $(BUILD_DIR)/obj/userland/%.bin.o: $(BUILD_DIR)/userland/%.elf
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/$*.elf
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/$*.bin.o $*.elf
 
 # GNU nano and tcc are checked-in static Linux/musl binaries built from the
@@ -716,166 +717,166 @@ $(BUILD_DIR)/obj/userland/%.bin.o: $(BUILD_DIR)/userland/%.elf
 $(NANO_EMBED): $(NANO_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/nano.elf
-	$(E) "  EMB nano ($(notdir $(NANO_BIN)))"
+	$(E) "  GEN     nano ($(notdir $(NANO_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/nano.bin.o nano.elf
 
 $(DROPBEAR_EMBED): $(DROPBEAR_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/dropbear.elf
-	$(E) "  EMB dropbear ($(notdir $(DROPBEAR_BIN)))"
+	$(E) "  GEN     dropbear ($(notdir $(DROPBEAR_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/dropbear.bin.o dropbear.elf
 
 $(TCC_EMBED): $(TCC_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/tcc.elf
-	$(E) "  EMB tcc ($(notdir $(TCC_BIN)))"
+	$(E) "  GEN     tcc ($(notdir $(TCC_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/tcc.bin.o tcc.elf
 
 # Upstream fastfetch: static Linux ET_EXEC embedded as /bin/fastfetch.
 $(FASTFETCH_EMBED): $(FASTFETCH_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/fastfetch.elf
-	$(E) "  EMB fastfetch ($(notdir $(FASTFETCH_BIN)))"
+	$(E) "  GEN     fastfetch ($(notdir $(FASTFETCH_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/fastfetch.bin.o fastfetch.elf
 
 # Upstream git: static Linux/musl ET_EXEC embedded as /bin/git.
 $(GIT_EMBED): $(GIT_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/git.elf
-	$(E) "  EMB git ($(notdir $(GIT_BIN)))"
+	$(E) "  GEN     git ($(notdir $(GIT_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/git.bin.o git.elf
 
 # Upstream Lua: static Linux/musl ET_EXEC embedded as /bin/lua.
 $(LUA_EMBED): $(LUA_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/lua.elf
-	$(E) "  EMB lua ($(notdir $(LUA_BIN)))"
+	$(E) "  GEN     lua ($(notdir $(LUA_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/lua.bin.o lua.elf
 
 # Upstream SQLite3 shell: static Linux/musl ET_EXEC embedded as /bin/sqlite3.
 $(SQLITE3_EMBED): $(SQLITE3_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/sqlite3.elf
-	$(E) "  EMB sqlite3 ($(notdir $(SQLITE3_BIN)))"
+	$(E) "  GEN     sqlite3 ($(notdir $(SQLITE3_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/sqlite3.bin.o sqlite3.elf
 
 # Upstream QuickJS qjs: static Linux/musl ET_EXEC embedded as /bin/qjs.
 $(QJS_EMBED): $(QJS_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/qjs.elf
-	$(E) "  EMB qjs ($(notdir $(QJS_BIN)))"
+	$(E) "  GEN     qjs ($(notdir $(QJS_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/qjs.bin.o qjs.elf
 
 # Upstream dos2unix: static Linux/musl ET_EXEC embedded as /bin/dos2unix.
 $(DOS2UNIX_EMBED): $(DOS2UNIX_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/dos2unix.elf
-	$(E) "  EMB dos2unix ($(notdir $(DOS2UNIX_BIN)))"
+	$(E) "  GEN     dos2unix ($(notdir $(DOS2UNIX_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/dos2unix.bin.o dos2unix.elf
 
 # Upstream nyancat: static Linux/musl ET_EXEC embedded as /bin/nyancat.
 $(NYANCAT_EMBED): $(NYANCAT_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/nyancat.elf
-	$(E) "  EMB nyancat ($(notdir $(NYANCAT_BIN)))"
+	$(E) "  GEN     nyancat ($(notdir $(NYANCAT_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/nyancat.bin.o nyancat.elf
 
 # Upstream NASM: static Linux/musl ET_EXEC embedded as /bin/nasm.
 $(NASM_EMBED): $(NASM_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/nasm.elf
-	$(E) "  EMB nasm ($(notdir $(NASM_BIN)))"
+	$(E) "  GEN     nasm ($(notdir $(NASM_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/nasm.bin.o nasm.elf
 
 # Upstream figlet: static Linux/musl ET_EXEC embedded as /bin/figlet.
 $(FIGLET_EMBED): $(FIGLET_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/figlet.elf
-	$(E) "  EMB figlet ($(notdir $(FIGLET_BIN)))"
+	$(E) "  GEN     figlet ($(notdir $(FIGLET_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/figlet.bin.o figlet.elf
 
 # Upstream GNU patch: static Linux/musl ET_EXEC embedded as /bin/patch.
 $(PATCH_EMBED): $(PATCH_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/patch.elf
-	$(E) "  EMB patch ($(notdir $(PATCH_BIN)))"
+	$(E) "  GEN     patch ($(notdir $(PATCH_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/patch.bin.o patch.elf
 
 # Upstream bzip2: static Linux/musl ET_EXEC embedded as /bin/bzip2.
 $(BZIP2_EMBED): $(BZIP2_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/bzip2.elf
-	$(E) "  EMB bzip2 ($(notdir $(BZIP2_BIN)))"
+	$(E) "  GEN     bzip2 ($(notdir $(BZIP2_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/bzip2.bin.o bzip2.elf
 
 # Upstream mksh: static Linux/musl ET_EXEC embedded as /bin/mksh.
 $(MKSH_EMBED): $(MKSH_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/mksh.elf
-	$(E) "  EMB mksh ($(notdir $(MKSH_BIN)))"
+	$(E) "  GEN     mksh ($(notdir $(MKSH_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/mksh.bin.o mksh.elf
 
 # Upstream GNU sed: static Linux/musl ET_EXEC embedded as /bin/sed.
 $(SED_EMBED): $(SED_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/sed.elf
-	$(E) "  EMB sed ($(notdir $(SED_BIN)))"
+	$(E) "  GEN     sed ($(notdir $(SED_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/sed.bin.o sed.elf
 
 # Upstream lz4: static Linux/musl ET_EXEC embedded as /bin/lz4.
 $(LZ4_EMBED): $(LZ4_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/lz4.elf
-	$(E) "  EMB lz4 ($(notdir $(LZ4_BIN)))"
+	$(E) "  GEN     lz4 ($(notdir $(LZ4_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/lz4.bin.o lz4.elf
 
 # Upstream mawk: static Linux/musl ET_EXEC embedded as /bin/mawk.
 $(MAWK_EMBED): $(MAWK_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/mawk.elf
-	$(E) "  EMB mawk ($(notdir $(MAWK_BIN)))"
+	$(E) "  GEN     mawk ($(notdir $(MAWK_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/mawk.bin.o mawk.elf
 
 # Upstream zstd: static Linux/musl ET_EXEC embedded as /bin/zstd.
 $(ZSTD_EMBED): $(ZSTD_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/zstd.elf
-	$(E) "  EMB zstd ($(notdir $(ZSTD_BIN)))"
+	$(E) "  GEN     zstd ($(notdir $(ZSTD_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/zstd.bin.o zstd.elf
 
 # Upstream xz: static Linux/musl ET_EXEC embedded as /bin/xz.
 $(XZ_EMBED): $(XZ_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/xz.elf
-	$(E) "  EMB xz ($(notdir $(XZ_BIN)))"
+	$(E) "  GEN     xz ($(notdir $(XZ_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/xz.bin.o xz.elf
 
 # Upstream gzip: static Linux/musl ET_EXEC embedded as /bin/gzip.
 $(GZIP_EMBED): $(GZIP_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/gzip.elf
-	$(E) "  EMB gzip ($(notdir $(GZIP_BIN)))"
+	$(E) "  GEN     gzip ($(notdir $(GZIP_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/gzip.bin.o gzip.elf
 
 # Upstream less: static Linux/musl ET_EXEC embedded as /bin/less.
 $(LESS_EMBED): $(LESS_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/less.elf
-	$(E) "  EMB less ($(notdir $(LESS_BIN)))"
+	$(E) "  GEN     less ($(notdir $(LESS_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/less.bin.o less.elf
 
 # Upstream bc: static Linux/musl ET_EXEC embedded as /bin/bc.
 $(BC_EMBED): $(BC_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/bc.elf
-	$(E) "  EMB bc ($(notdir $(BC_BIN)))"
+	$(E) "  GEN     bc ($(notdir $(BC_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/bc.bin.o bc.elf
 
 # Upstream diff: static Linux/musl ET_EXEC embedded as /bin/diff.
 $(DIFF_EMBED): $(DIFF_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $< $(BUILD_DIR)/diff.elf
-	$(E) "  EMB diff ($(notdir $(DIFF_BIN)))"
+	$(E) "  GEN     diff ($(notdir $(DIFF_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/diff.bin.o diff.elf
 
 # VOXEL is NEWOS-native source (no libc dependency of its own): compile it
@@ -886,7 +887,7 @@ $(VOXEL_BIN): $(VOXEL_SRCS) scripts/build-voxel.sh | $(SDK_LIBC) $(SDK_LIBNSH) $
 
 $(VOXEL_EMBED): $(VOXEL_BIN)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  EMB voxel"
+	$(E) "  GEN     voxel"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/voxel.bin.o voxel.elf
 
 # Quake 2 port: build via its own Makefile, then embed the ELF.
@@ -897,7 +898,7 @@ $(Q2_BIN): $(SDK_HEADERS) ports/quake2-newos/Makefile.newos $(shell find ports/q
 
 $(Q2_EMBED): $(Q2_BIN)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  EMB quake2"
+	$(E) "  GEN     quake2"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/quake2.bin.o quake2.elf
 
 # Quake 2 game data (pak0.pak): embedded as an opaque blob, installed at
@@ -905,7 +906,7 @@ $(Q2_EMBED): $(Q2_BIN)
 $(Q2_PAK_EMBED): $(Q2_PAK_SRC) | dirs
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $(Q2_PAK_SRC) $(BUILD_DIR)/q2pak0.pak
-	$(E) "  EMB $(notdir $<)"
+	$(E) "  GEN     $(notdir $<)"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/q2pak0.bin.o q2pak0.pak
 
 # --- newpkg: toolbox tool + portable format core -------------------------
@@ -916,7 +917,7 @@ $(Q2_PAK_EMBED): $(Q2_PAK_SRC) | dirs
 $(NEWPKG_FORMAT_OBJ): user/programs/newpkg/newpkg_format.c \
     user/programs/newpkg/newpkg_format.h user/lib/nshlib.h
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $<"
+	$(E) "  CC      $<"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 # newpkg's implementation is split in sibling translation units (the
@@ -926,33 +927,33 @@ $(BUILD_DIR)/userland/newpkg_cmds.o: user/programs/newpkg/newpkg_cmds.c \
     user/programs/newpkg/newpkg_internal.h user/programs/newpkg/newpkg_format.h \
     user/lib/nshlib.h
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (newpkg/cmds)"
+	$(E) "  CC      $< (newpkg/cmds)"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 $(BUILD_DIR)/userland/newpkg_pkg.o: user/programs/newpkg/newpkg_pkg.c \
     user/programs/newpkg/newpkg_internal.h user/programs/newpkg/newpkg_format.h \
     user/lib/nshlib.h
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (newpkg/pkg)"
+	$(E) "  CC      $< (newpkg/pkg)"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 $(BUILD_DIR)/userland/newpkg_util.o: user/programs/newpkg/newpkg_util.c \
     user/programs/newpkg/newpkg_internal.h user/programs/newpkg/newpkg_format.h \
     user/lib/nshlib.h
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (newpkg/util)"
+	$(E) "  CC      $< (newpkg/util)"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 $(BUILD_DIR)/userland/newpkg_inflate.o: user/programs/newpkg/newpkg_inflate.c \
     user/programs/newpkg/newpkg_inflate.h user/programs/newpkg/newpkg_internal.h \
     user/programs/newpkg/newpkg_format.h user/lib/nshlib.h
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (newpkg/inflate)"
+	$(E) "  CC      $< (newpkg/inflate)"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 $(BUILD_DIR)/userland/newpkg_repo.o: user/programs/newpkg/newpkg_repo.c user/lib/nshlib.h user/programs/newpkg/newpkg_internal.h user/programs/newpkg/newpkg_format.h
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (newpkg/repo)"
+	$(E) "  CC      $< (newpkg/repo)"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 $(BUILD_DIR)/userland/newpkg.elf: $(BUILD_DIR)/userland/newpkg.o \
@@ -963,7 +964,7 @@ $(BUILD_DIR)/userland/newpkg.elf: $(BUILD_DIR)/userland/newpkg.o \
     $(BUILD_DIR)/userland/newpkg_inflate.o \
     $(NEWPKG_FORMAT_OBJ) $(NSHLIB_OBJ) $(START_OBJ) $(APP_LD)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  ULD $@ +newpkg"
+	$(E) "  LD      $@ +newpkg"
 	$(Q)$(LD) -n -static -nostdlib -T $(APP_LD) -o $@ \
 	  $(BUILD_DIR)/userland/newpkg.o $(BUILD_DIR)/userland/newpkg_cmds.o \
 	  $(BUILD_DIR)/userland/newpkg_pkg.o $(BUILD_DIR)/userland/newpkg_util.o \
@@ -987,7 +988,7 @@ $(NEWPKG_SAMPLE_NEW): $(NEWPKG_HELLO_NEW)
 
 $(SAMPLE_NEW_EMBED): $(NEWPKG_SAMPLE_NEW)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/sample_new.bin.o sample.new
 
 # Demo story blob: mini.z3 -> _binary_mini_z3_{start,end}. Installed by
@@ -995,7 +996,7 @@ $(SAMPLE_NEW_EMBED): $(NEWPKG_SAMPLE_NEW)
 $(MINI_Z3_EMBED): $(MINI_Z3_SRC) | dirs
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $(MINI_Z3_SRC) $(BUILD_DIR)/mini.z3
-	$(E) "  EMB mini.z3 (demo story)"
+	$(E) "  GEN     mini.z3 (demo story)"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/mini_z3.bin.o mini.z3
 
 # --- libc (static archive for userland) --------------------------------
@@ -1003,7 +1004,7 @@ $(MINI_Z3_EMBED): $(MINI_Z3_SRC) | dirs
 
 $(BUILD_DIR)/obj/libc/%.o: libc/%.c $(LIBC_HEADERS) | dirs
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $<"
+	$(E) "  CC      $<"
 	$(Q)$(CC) $(USER_CFLAGS) -o $@ $<
 
 # The FP-capable libc objects (math, float printf, strtod, time) override the
@@ -1018,7 +1019,7 @@ $(foreach f,$(LIBC_FP_SRCS),$(eval $(call LIBC_FP_RULE,$(f))))
 
 $(LIBC_A): $(LIBC_OBJS) | dirs
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  AR  $@"
+	$(E) "  AR      $@"
 	$(Q)$(AR) rcs $@ $(LIBC_OBJS)
 
 # C application SDK: cross compiler users link against NEWOS libc and the
@@ -1097,13 +1098,13 @@ $(BUILD_DIR)/userland/frotz.o $(FROTZ_OBJS): $(FROTZ_HEADERS) $(LIBC_HEADERS)
 
 $(BUILD_DIR)/userland/frotz/%.o: $(FROTZ_DIR)/%.c
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (frotz)"
+	$(E) "  CC      $< (frotz)"
 	$(Q)$(CC) $(FROTZ_CFLAGS) -o $@ $<
 
 $(BUILD_DIR)/userland/frotz.elf: $(BUILD_DIR)/userland/frotz.o $(FROTZ_OBJS) \
     $(NSHLIB_OBJ) $(START_OBJ) $(LIBC_A) $(APP_LD)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  ULD $@ +frotz"
+	$(E) "  LD      $@ +frotz"
 	$(Q)$(LD) -n -static -nostdlib -T $(APP_LD) -o $@ \
 	  $(filter %.o,$^) $(filter %.a,$^)
 
@@ -1136,14 +1137,14 @@ DOOM_NATIVE_OBJS   := $(patsubst %.c,$(BUILD_DIR)/userland/doom/%.o,$(DOOM_NATIV
 define DOOM_NATIVE_RULE
 $(BUILD_DIR)/userland/doom/$(1).o: $(DOOM_DIR)/$(1).c $(LIBC_HEADERS)
 	$(Q)mkdir -p $$(dir $$@)
-	$(E) "  UCC $$< (doom/NEWOS)"
+	$(E) "  CC      $$< (doom/NEWOS)"
 	$(Q)$$(CC) $$(DOOM_NATIVE_CFLAGS) -o $$@ $$<
 endef
 $(foreach d,$(DOOM_NATIVE_SRCS),$(eval $(call DOOM_NATIVE_RULE,$(d))))
 
 $(BUILD_DIR)/userland/doom/%.o: $(DOOM_DIR)/%.c $(LIBC_HEADERS)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (doom)"
+	$(E) "  CC      $< (doom)"
 	$(Q)$(CC) $(DOOM_CFLAGS) -o $@ $<
 
 # The toolbox entry is NEWOS code but includes the engine's headers, so it
@@ -1151,13 +1152,13 @@ $(BUILD_DIR)/userland/doom/%.o: $(DOOM_DIR)/%.c $(LIBC_HEADERS)
 # which C23 made keywords) while keeping the strict -Werror policy.
 $(DOOM_MAIN): $(DOOM_DIR)/doom_main.c $(DOOM_DIR)/doomdef.h $(LIBC_HEADERS)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  UCC $< (doom/NEWOS)"
+	$(E) "  CC      $< (doom/NEWOS)"
 	$(Q)$(CC) $(DOOM_NATIVE_CFLAGS) -o $@ $<
 
 $(DOOM_BIN): $(DOOM_MAIN) $(DOOM_OBJS) $(DOOM_NATIVE_OBJS) \
     $(NSHLIB_OBJ) $(START_OBJ) $(LIBC_A) $(APP_LD)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  ULD $@ +doom"
+	$(E) "  LD      $@ +doom"
 	$(Q)$(LD) -n -static -nostdlib -T $(APP_LD) -o $@ \
 	  $(filter %.o,$^) $(filter %.a,$^)
 
@@ -1166,7 +1167,7 @@ $(DOOM_BIN): $(DOOM_MAIN) $(DOOM_OBJS) $(DOOM_NATIVE_OBJS) \
 $(DOOM_EMBED): $(DOOM_BIN)
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $(DOOM_BIN) $(BUILD_DIR)/doom.elf
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/doom.bin.o doom.elf
 
 # Shareware IWAD: copied under its fixed name so the blob symbols are
@@ -1174,7 +1175,7 @@ $(DOOM_EMBED): $(DOOM_BIN)
 $(DOOM_WAD_EMBED): $(DOOM_WAD_SRC) | dirs
 	$(Q)mkdir -p $(dir $@)
 	$(Q)cp $(DOOM_WAD_SRC) $(BUILD_DIR)/doom1.wad
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/doom1_wad.bin.o doom1.wad
 
 
@@ -1204,7 +1205,7 @@ $(SPLASH_BMP): brand/newos-splash.bmp
 # (the generated files already carry exactly those names).
 $(SPLASH_EMBED): $(SPLASH_BMP)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/splash.bin.o splash.bmp
 
 # The wallpaper follows the splash's rule: copied into $(BUILD_DIR) under its
@@ -1216,12 +1217,12 @@ $(WALLPAPER_BMP): brand/newos-wallpaper.bmp
 
 $(WALLPAPER_EMBED): $(WALLPAPER_BMP)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/wallpaper.bin.o wallpaper.bmp
 
 $(PPM_EMBED): $(TEST_PPM)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/testppm.bin.o test.ppm
 
 # The boot script is copied under its fixed name for the same reason as the
@@ -1234,7 +1235,7 @@ $(NSH_RC): $(NSH_RC_SRC)
 
 $(NSH_RC_EMBED): $(NSH_RC)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/nsh_rc.bin.o nsh.rc
 
 # System nanorc: copied under its fixed name so the blob symbol stays
@@ -1246,7 +1247,7 @@ $(NANORC): $(NANORC_SRC)
 
 $(NANORC_EMBED): $(NANORC)
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  EMB $<"
+	$(E) "  GEN     $<"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/nanorc.bin.o nanorc
 
 # fb.c needs the generated font header.
@@ -1299,7 +1300,7 @@ system-image-build: build-info $(KERNEL_BIN) $(LIMINE_ISO)
 
 # One-line build configuration banner (always printed for `all`).
 build-info:
-	@echo "NEWOS build: ARCH=$(ARCH) CONFIG=$(CONFIG) V=$(V) (V=0: short log)"
+	@echo "NEWOS build: ARCH=$(ARCH) CONFIG=$(CONFIG) V=$(V)"
 	@echo "  CC='$(CC)' LD='$(LD)' AR='$(AR)' CROSS_PREFIX='$(CROSS_PREFIX)'"
 	@echo "  git: $$(git rev-parse --short HEAD 2>/dev/null || echo nogit)/$$(git diff --quiet 2>/dev/null && echo clean || echo dirty)"
 
@@ -1339,7 +1340,7 @@ help:
 	@echo "  make toolchain         bootstrap sources and build x86_64-elf under toolchain/out"
 	@echo "  make CROSS_PREFIX=x86_64-elf- sdk  populate sysroot/usr C SDK"
 	@echo "  make clean             remove build/ entirely"
-	@echo "Options: V=0 (short log), V=1 (full commands, default),"
+	@echo "Options: V=0 (short log, default), V=1 (full commands),
 	@echo "  ARCH=x86_64, CROSS_PREFIX=x86_64-elf-, CONFIG=path/to/config"
 
 dirs:
@@ -1498,17 +1499,17 @@ brand:
 
 $(BUILD_DIR)/obj/%.o: %.c VERSION | dirs
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  CC  $<"
+	$(E) "  CC      $<"
 	$(Q)$(CC) $(CFLAGS) $(INCLUDE) -o $@ $<
 
 $(BUILD_DIR)/obj/%.o: %.S VERSION | dirs
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  AS  $<"
+	$(E) "  AS      $<"
 	$(Q)$(NASM) $(ASFLAGS) -o $@ $<
 
 $(KERNEL_BIN): $(OBJS) lint-layers | check-config dirs
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  LD  $(KERNEL_BIN)"
+	$(E) "  LD      $(KERNEL_BIN)"
 	$(Q)$(LD) $(LDFLAGS) -o $@ $(OBJS)
 	$(E) "  SIZE"
 	$(Q)size $@
@@ -1519,11 +1520,11 @@ iso: $(KERNEL_BIN)
 	$(Q)cp $(KERNEL_BIN) $(BUILD_DIR)/iso/boot/newos.elf
 	$(Q)printf 'set timeout=0\nset default=0\nserial --unit=0 --speed=115200 --stop=1\nterminal_input serial\nterminal_output serial\nmenuentry "NEWOS (text shell)" {\n  multiboot2 /boot/newos.elf\n  boot\n}\nmenuentry "NEWOS (GUI)" {\n  multiboot2 /boot/newos.elf gui=1\n  boot\n}\nmenuentry "NEWOS (test mode)" {\n  multiboot2 /boot/newos.elf test_mode=1\n  boot\n}\n' \
 	  > $(BUILD_DIR)/iso/boot/grub/grub.cfg
-	$(Q)grub-mkrescue --arcs-boot -o $(ISO_IMG) $(BUILD_DIR)/iso 2>/dev/null || \
-	  xorriso -as mkisofs -b boot/grub/eltorito.img -no-emul-boot \
+	$(Q)grub-mkrescue --arcs-boot -o $(ISO_IMG) $(BUILD_DIR)/iso 2>/dev/null >/dev/null || \
+	  xorriso -quiet -as mkisofs -b boot/grub/eltorito.img -no-emul-boot \
 	  -boot-load-size 4 -boot-info-table --grub2-boot-info \
 	  --grub2-mbr /usr/lib/grub/i386-pc/boot.img \
-	  -o $(ISO_IMG) $(BUILD_DIR)/iso
+	  -o $(ISO_IMG) $(BUILD_DIR)/iso >/dev/null
 	$(Q)python3 scripts/iso/fixup_iso.py $(ISO_IMG)
 	$(E) "ISO created: $(ISO_IMG)"
 
@@ -1554,7 +1555,7 @@ $(LIMINE_BINS)/limine:
 
 $(LIMINE_BIN): $(OBJS) lint-layers | check-config dirs
 	$(Q)mkdir -p $(dir $@)
-	$(E) "  LD  $(LIMINE_BIN)"
+	$(E) "  LD      $(LIMINE_BIN)"
 	$(Q)$(LD) -n --gc-sections -T scripts/limine.ld -o $@ $(OBJS)
 	$(E) "  SIZE"
 	$(Q)size $@
@@ -1569,13 +1570,13 @@ $(LIMINE_ISO): $(LIMINE_BIN) $(LIMINE_ROOT)/limine.conf \
 	$(Q)cp $(LIMINE_BINS)/limine-bios.sys $(LIMINE_ROOT)/
 	$(Q)cp $(LIMINE_BINS)/BOOTX64.EFI $(LIMINE_ROOT)/EFI/BOOT/
 	$(Q)rm -f $(LIMINE_ISO)
-	$(Q)xorriso -as mkisofs -R -r -J \
+	$(Q)xorriso -quiet -as mkisofs -R -r -J \
 	  -b boot/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 \
 	  -boot-info-table -hfsplus -apm-block-size 2048 \
 	  --efi-boot boot/limine-uefi-cd.bin -efi-boot-part --efi-boot-image \
 	  --protective-msdos-label -volid NEWOS \
-	  -o $(LIMINE_ISO) $(LIMINE_ROOT)
-	$(Q)$(LIMINE_BINS)/limine bios-install $(LIMINE_ISO)
+	  -o $(LIMINE_ISO) $(LIMINE_ROOT) >/dev/null
+	$(Q)$(LIMINE_BINS)/limine bios-install $(LIMINE_ISO) >/dev/null
 	$(E) "Limine ISO created: $(LIMINE_ISO)"
 
 limine: $(LIMINE_BIN)
