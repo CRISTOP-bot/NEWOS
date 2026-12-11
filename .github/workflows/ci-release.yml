@@ -148,10 +148,13 @@ jobs:
         run: |
           short_sha="${GITHUB_SHA::12}"
           tag="main-${short_sha}"
+          # upload-artifact preserves the build/images/ directory, so pass
+          # files only: `gh release` refuses to upload directories.
+          assets=$(find release-assets -type f | sort)
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" release-assets/* --clobber
+            gh release upload "$tag" $assets --clobber
           else
-            gh release create "$tag" release-assets/* \
+            gh release create "$tag" $assets \
               --target "$GITHUB_SHA" \
               --title "NEWOS main ${short_sha}" \
               --notes "Automated, tested build from main at ${GITHUB_SHA}." \
