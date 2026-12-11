@@ -296,6 +296,32 @@ GIT_EMBED       := $(BUILD_DIR)/obj/userland/git.bin.o
 # Dropbear SSH (MIT) static musl ET_EXEC multi-call binary (dbclient/scp/dropbearkey).
 DROPBEAR_BIN    := ports/dropbear/dropbearmulti
 DROPBEAR_EMBED  := $(BUILD_DIR)/obj/userland/dropbear.bin.o
+# GNU binutils 2.44 (GPLv3, fork CRISTOP-bot/binutils-newos): static musl
+# ET_EXEC tools for x86_64-elf objects; see scripts/build-binutils-newos.sh.
+BU_AS_BIN    := ports/binutils-newos/as
+BU_AS_EMBED  := $(BUILD_DIR)/obj/userland/as.bin.o
+BU_LD_BIN    := ports/binutils-newos/ld
+BU_LD_EMBED  := $(BUILD_DIR)/obj/userland/ld.bin.o
+BU_AR_BIN    := ports/binutils-newos/ar
+BU_AR_EMBED  := $(BUILD_DIR)/obj/userland/ar.bin.o
+BU_NM_BIN    := ports/binutils-newos/nm
+BU_NM_EMBED  := $(BUILD_DIR)/obj/userland/nm.bin.o
+BU_OBJCOPY_BIN    := ports/binutils-newos/objcopy
+BU_OBJCOPY_EMBED  := $(BUILD_DIR)/obj/userland/objcopy.bin.o
+BU_OBJDUMP_BIN    := ports/binutils-newos/objdump
+BU_OBJDUMP_EMBED  := $(BUILD_DIR)/obj/userland/objdump.bin.o
+BU_READELF_BIN    := ports/binutils-newos/readelf
+BU_READELF_EMBED  := $(BUILD_DIR)/obj/userland/readelf.bin.o
+BU_SIZE_BIN    := ports/binutils-newos/size
+BU_SIZE_EMBED  := $(BUILD_DIR)/obj/userland/size.bin.o
+BU_STRIP_BIN    := ports/binutils-newos/strip
+BU_STRIP_EMBED  := $(BUILD_DIR)/obj/userland/strip.bin.o
+BU_RANLIB_BIN    := ports/binutils-newos/ranlib
+BU_RANLIB_EMBED  := $(BUILD_DIR)/obj/userland/ranlib.bin.o
+BU_STRINGS_BIN    := ports/binutils-newos/strings
+BU_STRINGS_EMBED  := $(BUILD_DIR)/obj/userland/strings.bin.o
+BU_ADDR2LINE_BIN    := ports/binutils-newos/addr2line
+BU_ADDR2LINE_EMBED  := $(BUILD_DIR)/obj/userland/addr2line.bin.o
 # Upstream Lua (MIT) static musl ET_EXEC via Linux SYSCALL entry.
 LUA_BIN         := ports/lua/lua
 LUA_EMBED       := $(BUILD_DIR)/obj/userland/lua.bin.o
@@ -526,7 +552,7 @@ OBJS            := $(OBJS_C) $(OBJS_ASM) $(HELLO_EMBED) $(INIT_EMBED) \
                    $(PROG_EMBEDS) $(RC_EMBEDS) $(ORCF_EMBED) \
                    $(SPLASH_EMBED) $(PPM_EMBED) $(WALLPAPER_EMBED) \
                    $(SAMPLE_NEW_EMBED) $(NSH_RC_EMBED) \
-                   $(NANO_EMBED) $(DROPBEAR_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
+                   $(NANO_EMBED) $(DROPBEAR_EMBED) $(BU_AS_EMBED) $(BU_LD_EMBED) $(BU_AR_EMBED) $(BU_NM_EMBED) $(BU_OBJCOPY_EMBED) $(BU_OBJDUMP_EMBED) $(BU_READELF_EMBED) $(BU_SIZE_EMBED) $(BU_STRIP_EMBED) $(BU_RANLIB_EMBED) $(BU_STRINGS_EMBED) $(BU_ADDR2LINE_EMBED) $(BUSYBOX_EMBED) $(GLXGEARS_EMBED) \
                    $(TCC_EMBED) $(VOXEL_EMBED) $(Q2_EMBED) $(Q2_PAK_EMBED) $(SDK_PKG_EMBED) $(MINI_Z3_EMBED) \
                    $(FASTFETCH_EMBED) $(GIT_EMBED) $(LUA_EMBED) $(SQLITE3_EMBED) $(QJS_EMBED) $(DOS2UNIX_EMBED) $(NYANCAT_EMBED) $(NASM_EMBED) $(FIGLET_EMBED) $(PATCH_EMBED) $(BZIP2_EMBED) $(MKSH_EMBED) $(SED_EMBED) $(LZ4_EMBED) $(MAWK_EMBED) $(ZSTD_EMBED) $(XZ_EMBED) $(GZIP_EMBED) $(LESS_EMBED) $(BC_EMBED) $(DIFF_EMBED) $(NANORC_EMBED) $(DOOM_EMBED) $(DOOM_WAD_EMBED) \
 
@@ -725,6 +751,78 @@ $(DROPBEAR_EMBED): $(DROPBEAR_BIN)
 	$(Q)cp $< $(BUILD_DIR)/dropbear.elf
 	$(E) "  GEN     dropbear ($(notdir $(DROPBEAR_BIN)))"
 	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/dropbear.bin.o dropbear.elf
+
+$(BU_AS_EMBED): $(BU_AS_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/as.elf
+	$(E) "  GEN     as ($(notdir $(BU_AS_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/as.bin.o as.elf
+
+$(BU_LD_EMBED): $(BU_LD_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/ld.elf
+	$(E) "  GEN     ld ($(notdir $(BU_LD_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/ld.bin.o ld.elf
+
+$(BU_AR_EMBED): $(BU_AR_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/ar.elf
+	$(E) "  GEN     ar ($(notdir $(BU_AR_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/ar.bin.o ar.elf
+
+$(BU_NM_EMBED): $(BU_NM_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/nm.elf
+	$(E) "  GEN     nm ($(notdir $(BU_NM_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/nm.bin.o nm.elf
+
+$(BU_OBJCOPY_EMBED): $(BU_OBJCOPY_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/objcopy.elf
+	$(E) "  GEN     objcopy ($(notdir $(BU_OBJCOPY_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/objcopy.bin.o objcopy.elf
+
+$(BU_OBJDUMP_EMBED): $(BU_OBJDUMP_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/objdump.elf
+	$(E) "  GEN     objdump ($(notdir $(BU_OBJDUMP_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/objdump.bin.o objdump.elf
+
+$(BU_READELF_EMBED): $(BU_READELF_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/readelf.elf
+	$(E) "  GEN     readelf ($(notdir $(BU_READELF_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/readelf.bin.o readelf.elf
+
+$(BU_SIZE_EMBED): $(BU_SIZE_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/size.elf
+	$(E) "  GEN     size ($(notdir $(BU_SIZE_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/size.bin.o size.elf
+
+$(BU_STRIP_EMBED): $(BU_STRIP_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/strip.elf
+	$(E) "  GEN     strip ($(notdir $(BU_STRIP_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/strip.bin.o strip.elf
+
+$(BU_RANLIB_EMBED): $(BU_RANLIB_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/ranlib.elf
+	$(E) "  GEN     ranlib ($(notdir $(BU_RANLIB_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/ranlib.bin.o ranlib.elf
+
+$(BU_STRINGS_EMBED): $(BU_STRINGS_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/strings.elf
+	$(E) "  GEN     strings ($(notdir $(BU_STRINGS_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/strings.bin.o strings.elf
+
+$(BU_ADDR2LINE_EMBED): $(BU_ADDR2LINE_BIN)
+	$(Q)mkdir -p $(dir $@)
+	$(Q)cp $< $(BUILD_DIR)/addr2line.elf
+	$(E) "  GEN     addr2line ($(notdir $(BU_ADDR2LINE_BIN)))"
+	$(Q)cd $(BUILD_DIR) && $(LD) -r -b binary -o obj/userland/addr2line.bin.o addr2line.elf
 
 $(TCC_EMBED): $(TCC_BIN)
 	$(Q)mkdir -p $(dir $@)
@@ -1521,7 +1619,7 @@ iso: $(KERNEL_BIN)
 	$(Q)printf 'set timeout=0\nset default=0\nserial --unit=0 --speed=115200 --stop=1\nterminal_input serial\nterminal_output serial\nmenuentry "NEWOS (text shell)" {\n  multiboot2 /boot/newos.elf\n  boot\n}\nmenuentry "NEWOS (GUI)" {\n  multiboot2 /boot/newos.elf gui=1\n  boot\n}\nmenuentry "NEWOS (test mode)" {\n  multiboot2 /boot/newos.elf test_mode=1\n  boot\n}\n' \
 	  > $(BUILD_DIR)/iso/boot/grub/grub.cfg
 	$(Q)grub-mkrescue --arcs-boot -o $(ISO_IMG) $(BUILD_DIR)/iso 2>/dev/null >/dev/null || \
-	  xorriso -quiet -as mkisofs -b boot/grub/eltorito.img -no-emul-boot \
+	  xorriso -as mkisofs -b boot/grub/eltorito.img -no-emul-boot \
 	  -boot-load-size 4 -boot-info-table --grub2-boot-info \
 	  --grub2-mbr /usr/lib/grub/i386-pc/boot.img \
 	  -o $(ISO_IMG) $(BUILD_DIR)/iso >/dev/null
@@ -1570,12 +1668,12 @@ $(LIMINE_ISO): $(LIMINE_BIN) $(LIMINE_ROOT)/limine.conf \
 	$(Q)cp $(LIMINE_BINS)/limine-bios.sys $(LIMINE_ROOT)/
 	$(Q)cp $(LIMINE_BINS)/BOOTX64.EFI $(LIMINE_ROOT)/EFI/BOOT/
 	$(Q)rm -f $(LIMINE_ISO)
-	$(Q)xorriso -quiet -as mkisofs -R -r -J \
+	$(Q)xorriso -as mkisofs -R -r -J \
 	  -b boot/limine-bios-cd.bin -no-emul-boot -boot-load-size 4 \
 	  -boot-info-table -hfsplus -apm-block-size 2048 \
 	  --efi-boot boot/limine-uefi-cd.bin -efi-boot-part --efi-boot-image \
 	  --protective-msdos-label -volid NEWOS \
-	  -o $(LIMINE_ISO) $(LIMINE_ROOT) >/dev/null
+	  -o $(LIMINE_ISO) $(LIMINE_ROOT) >/dev/null 2>/tmp/newos-xorriso.log || { cat /tmp/newos-xorriso.log; exit 1; }
 	$(Q)$(LIMINE_BINS)/limine bios-install $(LIMINE_ISO) >/dev/null
 	$(E) "Limine ISO created: $(LIMINE_ISO)"
 
